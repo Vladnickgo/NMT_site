@@ -4,25 +4,6 @@
     padding: 0;
 }
 
-:root {
-    --primary: #2563eb;
-    --primary-dark: #1e40af;
-    --bg: #f8fafc;
-    --card: #ffffff;
-    --text: #1e293b;
-    --muted: #64748b;
-    --border: #e2e8f0;
-    --success: #16a34a;
-    --error: #dc2626;
-    --warning: #ea580c;
-    /* Цвета для блока теории (Индиго / Теория) */
-    --theory: #6366f1;
-    /* Акцентная иконка / граница */
-    --theory-bg: #eef2ff;
-    /* Легкая фоновая плашка */
-    --theory-border: #c7d2fe;
-    /* Нежная рамка */
-}
 
 body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -798,3 +779,17 @@ body {
 
 }
 
+/* figure */
+figure .coordinate-text {
+    font: italic 12px sans-serif;
+    fill: gray;
+    stroke: white;
+    stroke-width: 4px;
+    paint-order: stroke fill;
+}
+
+ /* ===== Примусові розриви сторінок ===== */
+ .page-break {
+    page-break-before: always;
+    break-before: page;
+}

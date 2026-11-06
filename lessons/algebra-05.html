@@ -65,48 +65,7 @@
                 <p>Знайдіть ОДЗ виразу: $\dfrac{x + 5}{x - 3}$</p>
 
                 <figure class="example-figure">
-                    <svg width="600" height="140" viewBox="0 0 600 140" xmlns="http://www.w3.org/2000/svg">
-
-                        <!-- ===== Ліва гілка (червона) ===== -->
-                        <!-- Апроксимація гіперболи y = 1/(x-3) + 50 -->
-                        <path d="M 10 90
-                                 C 80 90, 150 90, 200 90
-                                 C 240 90, 290 95, 295 115" fill="none" stroke="#1e293b" stroke-width="1.5"
-                            stroke-linecap="round" />
-
-                        <!-- ===== Права гілка (чорна) ===== -->
-
-                        <path d="M 305 115
-                            C 310 95, 340 90, 400 90
-                            C 450 90, 520 90, 590 90" fill="none" stroke="#1e293b" stroke-width="1.5"
-                            stroke-linecap="round" />
-                        
-                        <!-- ===== Числова пряма (вісь Ox) ===== -->
-                        <line x1="10" y1="120" x2="590" y2="120" stroke="#1e293b" stroke-width="1.5" />
-                        
-                        <!-- ===== Виколота точка x = 3 ===== -->
-                        <circle cx="300" cy="119" r="6" fill="white" stroke="#dc2626" stroke-width="2" />
-                        
-                        <!-- Стрелка -->
-                        <polygon points="600,120 592,116 592,124" fill="#1e293b" />
-
-                        <!-- Позначки на осі -->
-                        <line x1="120" y1="115" x2="120" y2="125" stroke="#1e293b" stroke-width="1.5" />
-                        <text x="120" y="138" text-anchor="middle" font-size="12" fill="#1e293b">1</text>
-
-                        <line x1="210" y1="115" x2="210" y2="125" stroke="#1e293b" stroke-width="1.5" />
-                        <text x="210" y="138" text-anchor="middle" font-size="12" fill="#1e293b">2</text>
-
-                        <text x="300" y="138" text-anchor="middle" font-size="12" font-weight="700"
-                            fill="#16a34a">3</text>
-
-                        <line x1="390" y1="115" x2="390" y2="125" stroke="#1e293b" stroke-width="1.5" />
-                        <text x="390" y="138" text-anchor="middle" font-size="12" fill="#1e293b">4</text>
-
-                        <line x1="480" y1="115" x2="480" y2="125" stroke="#1e293b" stroke-width="1.5" />
-                        <text x="480" y="138" text-anchor="middle" font-size="12" fill="#1e293b">5</text>
-                    </svg>
-
+                    <img src="/assets/images/lessons/algebra-05/example-01.svg" alt="Графік ОДЗ та числова пряма для x != 3" width="280" height="140" loading="lazy">
                 </figure>
 
                 <p><strong>Розв'язання:</strong></p>
@@ -119,36 +78,34 @@
                 <div class="example-title">Приклад 2. ОДЗ із квадратним тричленом</div>
                 <p>Знайдіть ОДЗ виразу: $\dfrac{2x}{x^2 - 9}$</p>
                 <p><strong>Розв'язання:</strong></p>
-                <p>$x^2 - 9 = 0 \Rightarrow (x - 3)(x + 3) = 0 \Rightarrow x = 3$ або $x = -3$.</p>
+                <p>$x^2 - 9 = 0 \Rightarrow (x - 3)(x + 3) = 0$</p>
+                <p>$x = 3$ або $x = -3$.</p>
                 <div style="text-align:center; margin: 30px 0;">
-                    <svg width="400" height="55" viewBox="0 0 400 55" xmlns="http://www.w3.org/2000/svg">
+                    <svg width="300" height="60" viewBox="0 0 300 60" xmlns="http://www.w3.org/2000/svg">
                         <!-- 1. Ліва дуга: від -∞ (30) до -3 (100) -->
-                        <path d="M 30 5 C 45 5, 85 5, 100 30" fill="none" stroke="#1e293b" stroke-width="1.5"
+                        <path d="M 10 5 h30 q40,0 40,25" fill="none" stroke="#1e293b" stroke-width="1.5"
                             stroke-linecap="round" />
-
                         <!-- 2.Центральна дуга: від -3 (100) до 3 (300) -->
-                        <path d="M 100 30 C 140 -6, 250 -6, 300 30" fill="none" stroke="#1e293b" stroke-width="1.5"
+                        <path d="M 81 30 q0 -25, 39 -25 h49 q40,0 40,25" fill="none" stroke="#1e293b" stroke-width="1.5"
                             stroke-linecap="round" />
-
                         <!-- 3. Права дуга: від 3 (300) до +∞ (360) -->
-                        <path d="M 300 30 C 315 5, 355 5, 360 5" fill="none" stroke="#1e293b" stroke-width="1.5"
+                        <path d="M 210 30 q0 -25, 39 -25 h25" fill="none" stroke="#1e293b" stroke-width="1.5"
                             stroke-linecap="round" />
-                        <!-- Ось -->
-                        <line x1="20" y1="30" x2="380" y2="30" stroke="#1e293b" stroke-width="2" />
-                        <!-- Стрелка -->
-                        <polygon points="380,30 372,26 372,34" fill="#1e293b" />
+                        <!-- Axis -->
+                        <line x1="10" y1="30" x2="280" y2="30" stroke="#1e293b" stroke-width="1.5" />
+                        <!-- Arrow -->
+                        <polygon points="280,30 270,26 270,34" fill="white" stroke="#1e293b" />
                         <text x="365" y="20" font-size="16">x</text>
-                        <!-- Выколотая точка -->
-                        <circle cx="100" cy="30" r="6" fill="white" stroke="#dc2626" stroke-width="2" />
-                        <!-- Подпись -->
-                        <text x="100" y="55" text-anchor="middle" font-size="14" fill="#dc2626">-3</text>
-
-                        <circle cx="300" cy="30" r="6" fill="white" stroke="#dc2626" stroke-width="2" />
-                        <!-- Подпись -->
-                        <text x="300" y="55" text-anchor="middle" font-size="14" fill="#dc2626">3</text>
-                        <!-- Подписи концов -->
-                        <text x="30" y="50" font-size="14">-∞</text>
-                        <text x="360" y="50" font-size="14">+∞</text>
+                        <!-- Empty point -->
+                        <circle cx="80" cy="30" r="6" fill="white" stroke="#dc2626" stroke-width="2" />
+                        <!-- Label "-3" -->
+                        <text x="80" y="55" text-anchor="middle" font-size="14" fill="#dc2626">-3</text>
+                        <circle cx="210" cy="30" r="6" fill="white" stroke="#dc2626" stroke-width="2" />
+                        <!-- Label "3" -->
+                        <text x="210" y="55" text-anchor="middle" font-size="14" fill="#dc2626">3</text>
+                        <!-- End labels -->
+                        <text x="20" y="50" font-size="14">-∞</text>
+                        <text x="250" y="50" font-size="14">+∞</text>
                     </svg>
                     <p style="font-size: 0.85rem; color: #64748b; font-style: italic; margin-top: 4px;">
                         Точки $x = 3$ та $x=-3$ виколоті — тут знаменник дорівнює нулю
@@ -176,7 +133,8 @@
                 <p>$x^2 - 9 = (x - 3)(x + 3)$ — різниця квадратів.</p>
                 <p>$x^2 + 6x + 9 = (x + 3)^2$ — квадрат суми.</p>
                 <p>Тоді:</p>
-                <p>$$\dfrac{x^2 - 9}{x^2 + 6x + 9} = \dfrac{(x - 3)(x + 3)}{(x + 3)^2} = \dfrac{x - 3}{x + 3}$$</p>
+                <p>$$\dfrac{x^2 - 9}{x^2 + 6x + 9} = \dfrac{(x - 3)(x + 3)}{(x + 3)^2} = $$</p>
+                 <p>$ = \dfrac{x - 3}{x + 3}$</p>
                 <p><strong>Відповідь:</strong> $\dfrac{x - 3}{x + 3}$, при $x \neq -3$.</p>
             </div>
 
@@ -205,8 +163,8 @@
                 <p>Обчисліть: $\dfrac{3}{x} + \dfrac{2}{x + 1}$</p>
                 <p><strong>Розв'язання:</strong></p>
                 <p>Спільний знаменник: $x(x + 1)$.</p>
-                <p>$$\dfrac{3(x + 1)}{x(x + 1)} + \dfrac{2x}{x(x + 1)} = \dfrac{3x + 3 + 2x}{x(x + 1)} = \dfrac{5x +
-                    3}{x(x + 1)}$$</p>
+                <p>$\dfrac{3(x + 1)}{x(x + 1)} + \dfrac{2x}{x(x + 1)} =$</p>
+                <p>$ \dfrac{3x + 3 + 2x}{x(x + 1)} = \dfrac{5x + 3}{x(x + 1)}$</p>
                 <p><strong>Відповідь:</strong> $\dfrac{5x + 3}{x(x + 1)}$, при $x \neq 0$, $x \neq -1$.</p>
             </div>
 
@@ -215,8 +173,8 @@
                 <p>Обчисліть: $\dfrac{5}{x - 2} - \dfrac{3}{x + 2}$</p>
                 <p><strong>Розв'язання:</strong></p>
                 <p>Спільний знаменник: $(x - 2)(x + 2) = x^2 - 4$.</p>
-                <p>$$\dfrac{5(x + 2) - 3(x - 2)}{(x - 2)(x + 2)} = \dfrac{5x + 10 - 3x + 6}{x^2 - 4} = \dfrac{2x +
-                    16}{x^2 - 4}$$</p>
+                <p>$\dfrac{5(x + 2) - 3(x - 2)}{(x - 2)(x + 2)} =$</p>
+                <p>$= \dfrac{5x + 10 - 3x + 6}{x^2 - 4} = \dfrac{2x + 16}{x^2 - 4}$</p>
                 <p><strong>Відповідь:</strong> $\dfrac{2x + 16}{x^2 - 4}$, при $x \neq \pm 2$.</p>
             </div>
 
@@ -236,8 +194,8 @@
                 <p>Розкладемо на множники:</p>
                 <p>$x^2 - 1 = (x - 1)(x + 1)$</p>
                 <p>$x^2 + 2x + 1 = (x + 1)^2$</p>
-                <p>$$\dfrac{x + 1}{x - 1} \cdot \dfrac{(x - 1)(x + 1)}{(x + 1)^2} = \dfrac{(x + 1)^2 (x - 1)}{(x - 1)(x
-                    + 1)^2} = 1$$</p>
+                <p>$\dfrac{x + 1}{x - 1} \cdot \dfrac{(x - 1)(x + 1)}{(x + 1)^2} =$</p>
+                <p>$\dfrac{(x + 1)^2 (x - 1)}{(x - 1)(x + 1)^2} = 1$</p>
                 <p><strong>Відповідь:</strong> $1$, при $x \neq \pm 1$.</p>
             </div>
 

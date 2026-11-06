@@ -1,0 +1,38 @@
+<svg width="280" height="80" viewBox="0 0 280 80" style="background-color: white;"
+    xmlns="http://www.w3.org/2000/svg">
+    <style>
+        .coordinate-text {
+            font: italic 12px sans-serif;
+            fill: gray;
+            stroke: white;
+            stroke-width: 4px;
+            paint-order: stroke fill;
+        }
+    </style>
+    <line x1="10" y1="60" x2="270" y2="60" stroke="black" stroke-width="1.5" />
+    <line x1="20" y1="57" x2="20" y2="63" stroke="black" />
+    <line x1="70" y1="57" x2="70" y2="63" stroke="black" />
+    <line x1="120" y1="57" x2="120" y2="63" stroke="black" />
+    <line x1="220" y1="57" x2="220" y2="63" stroke="black" />
+    
+    <!--Arrow-->
+    <polygon points="265,57 275,60 265,63" fill="white" stroke="#1e293b" stroke-width="1" />
+
+    <path d="M10 35 h59 q40 0 50 20 " fill="none" stroke="#1e293b" stroke-width="1" />
+    <path d="M270 35 h-99 q-40 0 -50 20 " fill="none" stroke="#1e293b" stroke-width="1" />
+    <polygon points="110,58 120,60 110,62" stroke="#1e293b" fill="white" stroke-width="1"
+        transform="rotate(49 126 55)" />
+    <polygon points="110,58 120,60 110,62" stroke="#1e293b" fill="white" stroke-width="1"
+        transform="translate(9, 0) rotate(130 118 55)" />
+    <text x="265" y="54"
+        style="font: italic 12px sans-serif;fill:gray; stroke: white; stroke-width: 4px; paint-order: stroke fill;">
+        x</text>
+    <text x="15" y="80" class="coordinate-text">1</text>
+    <text x="65" y="80" class="coordinate-text">2</text>
+    <text x="115" y="80" class="coordinate-text">3</text>
+    <text x="165" y="80" class="coordinate-text">4</text>
+    <text x="215" y="80" class="coordinate-text">5</text>
+    
+    <circle cx="120" cy="60" r="5" fill="white" stroke="#1e293b" stroke-width="1" />
+    <text x="10" y="15" style="font: bold 14px sans-serif;">ОДЗ</text>
+</svg>

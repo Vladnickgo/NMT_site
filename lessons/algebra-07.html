@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Урок 07: Нерівності та їх системи: лінійні, квадратичні, дробово-раціональні — Optima</title>
     <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../styles/decoration.css">
     <script>
         MathJax = {
             tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
@@ -40,23 +41,25 @@
                 нерівності, а також їх системи. Застосовувати метод інтервалів для розв'язування нерівностей вищих
                 степенів і дробово-раціональних нерівностей.</p>
 
-            <h2>1. Основні властивості нерівностей</h2>
+            <h2 class="page-break">1. Основні властивості нерівностей</h2>
 
             <p>Нерівності позначаються знаками: $<$, $>$, $\leq$, $\geq$.</p>
+            <div class="properties">
+                <h3>Властивості</h3>
+                <ol>
+                    <li>Якщо $a > b$, то $b < a$ (можна перевертати).</li>
+                    <li>Якщо $a > b$, то $a + c > b + c$ (додавання одного числа до обох частин).</li>
+                    <li>Якщо $a > b$ і $c > 0$, то $ac > bc$ (множення на додатне число зберігає знак).</li>
+                    <li>Якщо $a > b$ і $c < 0$, то $ac < bc$ (множення на від'ємне число <strong>змінює знак
+                            нерівності</strong> на протилежний).</li>
+                </ol>
 
-            <h3>Властивості</h3>
-            <ol>
-                <li>Якщо $a > b$, то $b < a$ (можна перевертати).</li>
-                <li>Якщо $a > b$, то $a + c > b + c$ (додавання одного числа до обох частин).</li>
-                <li>Якщо $a > b$ і $c > 0$, то $ac > bc$ (множення на додатне число зберігає знак).</li>
-                <li>Якщо $a > b$ і $c < 0$, то $ac < bc$ (множення на від'ємне число <strong>змінює знак
-                        нерівності</strong> на протилежний).</li>
-            </ol>
+            </div>
 
             <p><strong>Увага:</strong> при множенні або діленні обох частин нерівності на від'ємне число знак нерівності
                 змінюється на протилежний!</p>
 
-            <h2>2. Лінійні нерівності</h2>
+            <h2 class="page-break">2. Лінійні нерівності</h2>
 
             <p><strong>Лінійна нерівність</strong> — це нерівність виду $ax > b$, $ax < b$, $ax \geq b$ або $ax \leq
                     b$.</p>
@@ -86,20 +89,115 @@
                         <p><strong>Відповідь:</strong> $x \in [-4; +\infty)$.</p>
                     </div>
 
-                    <h2>3. Квадратичні нерівності</h2>
+                    <h2 class="page-break">3. Квадратичні нерівності</h2>
 
                     <p><strong>Квадратична нерівність</strong> — це нерівність виду $ax^2 + bx + c > 0$ (або з іншими
                         знаками), де $a \neq 0$.</p>
 
                     <h3>Алгоритм розв'язування</h3>
-                    <ol>
+                    <ol class="algorythm">
                         <li>Знайти корені рівняння $ax^2 + bx + c = 0$ (якщо вони є).</li>
-                        <li>Визначити напрямок гілок параболи: якщо $a > 0$ — вгору, якщо $a < 0$ — вниз.</li>
+                        <li>Визначити напрямок гілок параболи:<br> якщо $a > 0$ — вгору,<br> якщо $a < 0$ — вниз.</li>
                         <li>Схематично побудувати графік і визначити проміжки знакосталості.</li>
                         <li>Виписати відповідь з урахуванням знака нерівності.</li>
                     </ol>
-
-                    <div class="example">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 680" width="100%" height="auto">
+                        <defs>
+                          <!-- Стилі для тексту та ліній -->
+                          <style>
+                            .title { font-family: system-ui, -apple-system, sans-serif; font-size: 1.5rem; font-weight: 700; fill: #1f2937; }
+                            .axis { stroke: #94a3b8; stroke-width: 2; stroke-linecap: round; }
+                            .parabola { fill: none; stroke: #3b82f6; stroke-width: 4; stroke-linecap: round; }
+                            .point { fill: #ef4444; stroke: #ffffff; stroke-width: 2; }
+                            .card-bg { fill: #f9fafb; stroke: #e5e7eb; stroke-width: 1.5; }
+                          </style>
+                      
+                          <!-- Координатні осі зі стрілочками (для повторного використання) -->
+                          <g id="axes">
+                            <!-- Вісь X -->
+                            <line x1="-110" y1="0" x2="110" y2="0" class="axis" />
+                            <polygon points="110,0 100,-6 100,6" fill="#94a3b8" />
+                            <!-- Вісь Y -->
+                            <line x1="0" y1="-110" x2="0" y2="110" class="axis" />
+                            <polygon points="0,-110 -6,-100 6,-100" fill="#94a3b8" />
+                          </g>
+                      
+                          <!-- Фон картки (для повторного використання) -->
+                          <rect id="card" x="-130" y="-130" width="260" height="260" rx="16" class="card-bg" />
+                        </defs>
+                      
+                        <!-- Загальні заголовки стовпців (D) -->
+                        <text x="200" y="20" text-anchor="middle" class="title">D > 0</text>
+                        <text x="520" y="20" text-anchor="middle" class="title">D = 0</text>
+                        <text x="840" y="20" text-anchor="middle" class="title">D < 0</text>
+                      
+                        <!-- Загальні заголовки рядків (a) -->
+                        <text x="40" y="170" text-anchor="middle" class="title">a > 0</text>
+                        <text x="40" y="490" text-anchor="middle" class="title">a < 0</text>
+                      
+                        <!-- ================= РЯДОК 1: a > 0 ================= -->
+                      
+                        <!-- 1. a > 0, D > 0 -->
+                        <g transform="translate(200, 170)">
+                          <use href="#card" />
+                          <use href="#axes" />
+                          <!-- Парабола (гілки вгору, перетинає вісь у двох точках) -->
+                          <path d="M -90 -90 Q 0 120 90 -90" class="parabola" />
+                          <!-- Точки перетину -->
+                          <circle cx="-34" cy="0" r="5" class="point" />
+                          <circle cx="34" cy="0" r="5" class="point" />
+                        </g>
+                      
+                        <!-- 2. a > 0, D = 0 -->
+                        <g transform="translate(520, 170)">
+                          <use href="#card" />
+                          <use href="#axes" />
+                          <!-- Парабола (гілки вгору, вершина на осі) -->
+                          <path d="M -90 -90 Q 0 90 90 -90" class="parabola" />
+                          <!-- Точка перетину (вершина) -->
+                          <circle cx="0" cy="0" r="5" class="point" />
+                        </g>
+                      
+                        <!-- 3. a > 0, D < 0 -->
+                        <g transform="translate(840, 170)">
+                          <use href="#card" />
+                          <use href="#axes" />
+                          <!-- Парабола (гілки вгору, не перетинає вісь) -->
+                          <path d="M -90 -90 Q 0 60 90 -90" class="parabola" />
+                        </g>
+                      
+                        <!-- ================= РЯДОК 2: a < 0 ================= -->
+                      
+                        <!-- 4. a < 0, D > 0 -->
+                        <g transform="translate(200, 490)">
+                          <use href="#card" />
+                          <use href="#axes" />
+                          <!-- Парабола (гілки вниз, перетинає вісь у двох точках) -->
+                          <path d="M -90 90 Q 0 -120 90 90" class="parabola" />
+                          <!-- Точки перетину -->
+                          <circle cx="-34" cy="0" r="5" class="point" />
+                          <circle cx="34" cy="0" r="5" class="point" />
+                        </g>
+                      
+                        <!-- 5. a < 0, D = 0 -->
+                        <g transform="translate(520, 490)">
+                          <use href="#card" />
+                          <use href="#axes" />
+                          <!-- Парабола (гілки вниз, вершина на осі) -->
+                          <path d="M -90 90 Q 0 -90 90 90" class="parabola" />
+                          <!-- Точка перетину (вершина) -->
+                          <circle cx="0" cy="0" r="5" class="point" />
+                        </g>
+                      
+                        <!-- 6. a < 0, D < 0 -->
+                        <g transform="translate(840, 490)">
+                          <use href="#card" />
+                          <use href="#axes" />
+                          <!-- Парабола (гілки вниз, не перетинає вісь) -->
+                          <path d="M -90 90 Q 0 -60 90 90" class="parabola" />
+                        </g>
+                      </svg>
+                    <div class="example page-break">
                         <div class="example-title">Приклад 3. Квадратична нерівність (два корені)</div>
                         <p>Розв'яжіть нерівність: $x^2 - 5x + 6 > 0$</p>
                         <p><strong>Розв'язання:</strong></p>
@@ -108,17 +206,48 @@
                         <figure class="example-figure">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 350" width="600" height="350">
                                 <style>
-                                    .bg { fill: #fff; }
-                                    .grid { stroke: #000; stroke-opacity: 0.2; stroke-miterlimit: 10; }
-                                    .axis { stroke: #000; stroke-opacity: 0.9; stroke-width: 1.5; }
-                                    .curve { fill: none; stroke: #c74440; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-                                    .txt-bg { fill: none; stroke: #fff; stroke-width: 3; stroke-miterlimit: 2; }
-                                    .txt { fill: #000; font-family: Arial, sans-serif; font-size: 14px; text-anchor: middle; }
+                                    .bg {
+                                        fill: #fff;
+                                    }
+
+                                    .grid {
+                                        stroke: #000;
+                                        stroke-opacity: 0.2;
+                                        stroke-miterlimit: 10;
+                                    }
+
+                                    .axis {
+                                        stroke: #000;
+                                        stroke-opacity: 0.9;
+                                        stroke-width: 1.5;
+                                    }
+
+                                    .curve {
+                                        fill: none;
+                                        stroke: #c74440;
+                                        stroke-width: 2.5;
+                                        stroke-linecap: round;
+                                        stroke-linejoin: round;
+                                    }
+
+                                    .txt-bg {
+                                        fill: none;
+                                        stroke: #fff;
+                                        stroke-width: 3;
+                                        stroke-miterlimit: 2;
+                                    }
+
+                                    .txt {
+                                        fill: #000;
+                                        font-family: Arial, sans-serif;
+                                        font-size: 14px;
+                                        text-anchor: middle;
+                                    }
                                 </style>
-                        
+
                                 <!-- Фонове полотно -->
                                 <rect class="bg" width="600" height="350" />
-                        
+
                                 <!-- Сітка -->
                                 <g class="grid">
                                     <!-- Вертикальні лінії -->
@@ -126,43 +255,63 @@
                                     <!-- Горизонтальні лінії -->
                                     <path d="M0 74.5h600 M0 169.5h600 M0 359.5h600" />
                                 </g>
-                        
+
                                 <!-- Осі координат -->
                                 <g class="axis">
                                     <path d="M39 0v350" /> <!-- Вісь Y -->
                                     <path d="M0 265h600" /> <!-- Вісь X -->
                                 </g>
-                        
+
                                 <!-- Підписи значень -->
                                 <g class="txt">
                                     <!-- Позначки на осі X -->
                                     <g transform="translate(0, 280.3)">
-                                        <text x="30.1"><tspan class="txt-bg">0</tspan>0</text>
-                                        <text x="133.9"><tspan class="txt-bg">1</tspan>1</text>
-                                        <text x="228.8"><tspan class="txt-bg">2</tspan>2</text>
-                                        <text x="323.8"><tspan class="txt-bg">3</tspan>3</text>
-                                        <text x="418.7"><tspan class="txt-bg">4</tspan>4</text>
-                                        <text x="513.6"><tspan class="txt-bg">5</tspan>5</text>
+                                        <text x="30.1">
+                                            <tspan class="txt-bg">0</tspan>0
+                                        </text>
+                                        <text x="133.9">
+                                            <tspan class="txt-bg">1</tspan>1
+                                        </text>
+                                        <text x="228.8">
+                                            <tspan class="txt-bg">2</tspan>2
+                                        </text>
+                                        <text x="323.8">
+                                            <tspan class="txt-bg">3</tspan>3
+                                        </text>
+                                        <text x="418.7">
+                                            <tspan class="txt-bg">4</tspan>4
+                                        </text>
+                                        <text x="513.6">
+                                            <tspan class="txt-bg">5</tspan>5
+                                        </text>
                                     </g>
                                     <!-- Позначки на осі Y -->
-                                    <text x="27.8" y="363.3"><tspan class="txt-bg">-1</tspan>-1</text>
-                                    <text x="30.1" y="173.4"><tspan class="txt-bg">1</tspan>1</text>
-                                    <text x="30.1" y="78.5"><tspan class="txt-bg">2</tspan>2</text>
+                                    <text x="27.8" y="363.3">
+                                        <tspan class="txt-bg">-1</tspan>-1
+                                    </text>
+                                    <text x="30.1" y="173.4">
+                                        <tspan class="txt-bg">1</tspan>1
+                                    </text>
+                                    <text x="30.1" y="78.5">
+                                        <tspan class="txt-bg">2</tspan>2
+                                    </text>
                                 </g>
-                        
+
                                 <!-- Графік параболи -->
-                                <path class="curve" d="M109.3-5.5 L114.1 11.2 L121.3 35.2 L128.3 57.6 L135.2 78.6 L141.9 98.1 L148.5 116.3 L155 133.2 L161.3 148.9 L167.4 163.4 L173.4 176.8 L179.3 189.2 L185.2 200.8 L190.9 211.4 L196.4 221.1 L201.9 229.9 L207.3 238.1 L212.5 245.5 L217.7 252.1 L222.8 258.1 L227.8 263.5 L232.8 268.3 L237.7 272.6 L242.4 276.2 L247 279.2 L251.2 281.6 L255.3 283.6 L259.3 285.2 L263.1 286.4 L266.7 287.3 L270.4 287.9 L273.9 288.2 L277.4 288.3 L281 288 L284.5 287.6 L288 286.8 L291.7 285.8 L295.5 284.4 L299.3 282.7 L303.2 280.6 L307.5 278 L311.9 274.9 L316.4 271.3 L321.2 267 L326.2 262 L331.2 256.5 L336.3 250.3 L341.5 243.5 L346.7 236 L352 227.9 L357.4 218.9 L363 209.1 L368.6 198.6 L374.3 187.1 L380.1 174.7 L386.1 161.2 L392.1 146.9 L398.3 131.5 L404.6 114.9 L411 97 L417.6 77.8 L424.4 57.3 L431.3 35.3 L438.3 11.8 L443.2-5.5" />
+                                <path class="curve"
+                                    d="M109.3-5.5 L114.1 11.2 L121.3 35.2 L128.3 57.6 L135.2 78.6 L141.9 98.1 L148.5 116.3 L155 133.2 L161.3 148.9 L167.4 163.4 L173.4 176.8 L179.3 189.2 L185.2 200.8 L190.9 211.4 L196.4 221.1 L201.9 229.9 L207.3 238.1 L212.5 245.5 L217.7 252.1 L222.8 258.1 L227.8 263.5 L232.8 268.3 L237.7 272.6 L242.4 276.2 L247 279.2 L251.2 281.6 L255.3 283.6 L259.3 285.2 L263.1 286.4 L266.7 287.3 L270.4 287.9 L273.9 288.2 L277.4 288.3 L281 288 L284.5 287.6 L288 286.8 L291.7 285.8 L295.5 284.4 L299.3 282.7 L303.2 280.6 L307.5 278 L311.9 274.9 L316.4 271.3 L321.2 267 L326.2 262 L331.2 256.5 L336.3 250.3 L341.5 243.5 L346.7 236 L352 227.9 L357.4 218.9 L363 209.1 L368.6 198.6 L374.3 187.1 L380.1 174.7 L386.1 161.2 L392.1 146.9 L398.3 131.5 L404.6 114.9 L411 97 L417.6 77.8 L424.4 57.3 L431.3 35.3 L438.3 11.8 L443.2-5.5" />
                             </svg>
-                            <figcaption>Парабола $y = x^2 - 5x + 6$ вище осі $Ox$ при $x \in (-\infty; 2) \cup (3; +\infty)$</figcaption>
+                            <figcaption>Парабола $y = x^2 - 5x + 6$ вище осі $Ox$ при $x \in (-\infty; 2) \cup (3;
+                                +\infty)$</figcaption>
                         </figure>
-                        
+
                         <p>Парабола вище осі $Ox$ при $x < 2$ або $x> 3$.</p>
                         <p><strong>Відповідь:</strong> $x \in (-\infty; 2) \cup (3; +\infty)$.</p>
                     </div>
 
 
 
-                    <div class="example">
+                    <div class="example page-break"">
                         <div class="example-title">Приклад 4. Квадратична нерівність (немає коренів)</div>
                         <p>Розв'яжіть нерівність: $x^2 + 4x + 5 > 0$</p>
                         <p><strong>Розв'язання:</strong></p>
@@ -172,7 +321,7 @@
                                 <p><strong>Відповідь:</strong> $x \in \mathbb{R}$ (безліч розв'язків).</p>
                     </div>
 
-                    <h2>4. Дробово-раціональні нерівності. Метод інтервалів</h2>
+                    <h2  class="page-break">4. Дробово-раціональні нерівності. Метод інтервалів</h2>
 
                     <p><strong>Дробово-раціональна нерівність</strong> має вигляд $\dfrac{P(x)}{Q(x)} > 0$ (або з іншими
                         знаками), де $P$, $Q$ — многочлени.</p>
@@ -230,7 +379,7 @@
                         <figcaption>Метод інтервалів: $+$ на проміжках $(-\infty; -2)$ і $(1; +\infty)$</figcaption>
                     </figure>
 
-                    <div class="example">
+                    <div class="example page-break">
                         <div class="example-title">Приклад 6. Нерівність зі знаком $\leq$</div>
                         <p>Розв'яжіть нерівність: $\dfrac{x + 3}{x - 1} \leq 0$</p>
                         <p><strong>Розв'язання:</strong></p>
@@ -244,10 +393,10 @@
                         </ul>
                         <p>Нам потрібні проміжки, де вираз $\leq 0$: це $[-3; 1)$.</p>
                         <p><strong>Відповідь:</strong> $x \in [-3; 1)$.</p>
-                        
+
                     </div>
 
-                    <h2>5. Системи нерівностей</h2>
+                    <h2 class="page-break">5. Системи нерівностей</h2>
 
                     <p><strong>Система нерівностей</strong> — це декілька нерівностей, об'єднаних фігурною дужкою.
                         Розв'язок системи — <strong>перетин</strong> розв'язків кожної нерівності.</p>
@@ -262,7 +411,7 @@
                         <p><strong>Відповідь:</strong> розв'язків немає.</p>
                     </div>
 
-                    <div class="example">
+                    <div class="example page-break">
                         <div class="example-title">Приклад 8. Система з двох нерівностей</div>
                         <p>Розв'яжіть систему: $\begin{cases} 3x - 1 > 5 \\ x + 4 < 10 \end{cases}$</p>
                                 <p><strong>Розв'язання:</strong></p>
@@ -272,7 +421,7 @@
                                         <p><strong>Відповідь:</strong> $x \in (2; 6)$.</p>
                     </div>
 
-                    <h2>6. Нерівності з модулем</h2>
+                    <h2 class="page-break">6. Нерівності з модулем</h2>
 
                     <p>Основні правила для нерівностей з модулем:</p>
                     <ul>
@@ -281,7 +430,8 @@
                         <li>$|x| \leq a$ $\Leftrightarrow$ $-a \leq x \leq a$.</li>
                         <li>$|x| \geq a$ $\Leftrightarrow$ $x \leq -a$ або $x \geq a$.</li>
                     </ul>
-
+                   
+    
                     <div class="example">
                         <div class="example-title">Приклад 9. Нерівність з модулем</div>
                         <p>Розв'яжіть нерівність: $|x - 2| < 5$</p>
@@ -291,7 +441,7 @@
                                                 <p><strong>Відповідь:</strong> $x \in (-3; 7)$.</p>
                     </div>
 
-                    <div class="example">
+                    <div class="example page-break">
                         <div class="example-title">Приклад 10. Нерівність з модулем (знак $>$)</div>
                         <p>Розв'яжіть нерівність: $|2x + 1| \geq 3$</p>
                         <p><strong>Розв'язання:</strong></p>
@@ -305,7 +455,7 @@
                     </div>
 
                     <!-- ===== ТЕСТ ===== -->
-                    <div class="test">
+                    <div class="test page-break">
                         <div class="test-title">📝 Перевірте себе</div>
 
                         <div class="question">

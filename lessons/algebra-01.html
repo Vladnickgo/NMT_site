@@ -54,13 +54,59 @@
             <p>Між множинами виконується включення:</p>
             <p>$$\mathbb{N} \subset \mathbb{Z} \subset \mathbb{Q} \subset \mathbb{R}$$</p>
 
-            <p><strong>Ірраціональні числа</strong> — числа, які не можна подати у вигляді дробу $\dfrac{m}{n}$.
-                Наприклад: $\sqrt{2}$, $\pi$, $e$.</p>
-            <figure class="lesson-figure">
-                <img width="100%" src="../assets/images/lessons/algebra-01/setsOfNumbers.png"
-                    alt="Схема множин чисел: дійсні, раціональні, цілі, натуральні, ірраціональні">
-                <figcaption>Схема числових множин: $$\mathbb{N} \subset \mathbb{Z} \subset \mathbb{Q} \subset
-                    \mathbb{R}, \mathbb{I} \subset \mathbb{R}$$</figcaption>
+            <p><strong>Ірраціональні числа</strong> — числа, які не можна подати у вигляді дробу $\dfrac{m}{n}$.</p>
+                <p><strong>Наприклад:</strong> $\sqrt{2}$, $\pi$, $e$.</p>
+
+            <figure>
+                <svg viewBox="0 0 800 350" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                    <style>
+                      .bg-real { fill: #f8f9fa; stroke: #ccc; stroke-width: 2; rx: 8; }
+                      .box-rational { fill: #dbeafe; stroke: #93c5fd; stroke-width: 2; }
+                      .box-irrational { fill: #d1fae5; stroke: #6ee7b7; stroke-width: 2; }
+                      .box-integer { fill: #ffedd5; stroke: #fdba74; stroke-width: 2; }
+                      .box-natural { fill: #f3e8ff; stroke: #d8b4fe; stroke-width: 2; }
+                      .title-banner { fill: #ffffff; stroke: #cbd5e1; stroke-width: 2; rx: 6; }
+                      
+                      text {
+                        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+                        font-weight: bold;
+                        fill: #1e293b;
+                        text-anchor: middle;
+                        dominant-baseline: central;
+                      }
+                      .title-text { font-size: 24px;}
+                      .section-text { font-size: 22px; }
+                    </style>
+                  
+                    <!-- General block for real numbers (includes the header and the entire structure) -->
+                    
+                    <!-- Main area of ​​the diagram -->
+                    <g transform="translate(50, 90)">
+                      <!-- Rational numbers (left half) -->
+                      <rect class="box-rational" x="0" y="0" width="350" height="235" />
+                      <text class="section-text" x="175" y="40">Раціональні - Q</text>
+                  
+                      <!-- Integers -->
+                      <rect class="box-integer" x="30" y="65" width="290" height="140" />
+                      <text class="section-text" x="175" y="95">Цілі - Z</text>
+                  
+                      <!-- Natural numbers -->
+                      <rect class="box-natural" x="60" y="120" width="230" height="55" />
+                      <text class="section-text" x="175" y="145">Натуральні - N</text>
+                  
+                      <!-- Irrational numbers (right half) -->
+                      <rect class="box-irrational" x="350" y="0" width="330" height="235" />
+                      <text class="section-text" x="535" y="120">Ірраціональні - I</text>
+                    </g>
+                  
+                  <!-- Heading "Real numbers" at the top -->
+                    <g transform="translate(100, 60)">
+                      <rect class="title-banner" x="0" y="0" width="600" height="50" />
+                      <text class="title-text" x="300" y="25">Дійсні числа</text>
+                    </g>
+                  </svg>
+                  <figcaption>Схема числових множин: $$\mathbb{N} \subset \mathbb{Z} \subset \mathbb{Q} \subset
+                    \mathbb{R}, \mathbb{I} \subset \mathbb{R}$$</figcaption>  
             </figure>
 
             <!-- Завдання на відповідність (оформлено як 4 питання) -->
@@ -179,22 +225,16 @@
 
 
 
-            <h3>Модуль числа</h3>
+            <h2>Модуль числа</h2>
             <p>Модуль (абсолютна величина) числа $a$ — це відстань від точки $a$ до нуля на координатній прямій:</p>
-            <p>$$|a| = \begin{cases} a, & \text{якщо } a \geq 0 \\ -a, & \text{якщо } a < 0 \end{cases}$$</p>
-
+            <p>$$|a| = \begin{cases} a, & \text{якщо} a \geq 0 \\ -a, & \text{якщо } a < 0 \end{cases}$$</p>
                     <p>Наприклад: $|5| = 5$, $|-3| = 3$, $|0| = 0$.</p>
-
                     <h2>2. Числові та буквені вирази</h2>
-
                     <p><strong>Числовий вираз</strong> — запис, що складається з чисел, знаків арифметичних дій і дужок.
                         Наприклад: $3 + 5 \cdot 2$.</p>
-
                     <p><strong>Буквений вираз</strong> — вираз, що містить букви (змінні) разом з числами. Наприклад:
                         $2x + 3y$.</p>
-
                     <p><strong>Значення виразу</strong> — число, яке отримуємо після виконання всіх дій.</p>
-
                     <h3>Порядок виконання дій</h3>
                     <ol>
                         <li>Дії в дужках</li>
