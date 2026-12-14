@@ -1,0 +1,1921 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Радіани, градуси та кут повороту — Інтерактивний посібник</title>
+    <!-- Підключення Tailwind CSS для сучасного адаптивного дизайну -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Підключення шрифтів Inter та JetBrains Mono для чіткого відображення тексту і формул -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Підключення бібліотеки звукових ефектів Tone.js (для легкого тактильного відгуку в тренажері) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Стилізація повзунків (range inputs) */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #2563eb;
+            cursor: pointer;
+            margin-top: -7px;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4);
+            border: 2px solid #ffffff;
+            transition: transform 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+        /* Математичні дроби */
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 0.2em;
+            font-size: 0.9em;
+            line-height: 1.1;
+        }
+        .frac > span:first-child {
+            border-bottom: 1.5px solid currentColor;
+            padding: 0 0.25em 1px;
+        }
+        .frac > span:last-child {
+            padding: 1px 0.25em 0;
+        }
+        /* Заборона виділення тексту при перетягуванні на canvas */
+        canvas {
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-blue-100 selection:text-blue-900">
+
+    <!-- Верхня навігаційна панель -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+                <!-- Логотип та назва -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20 shrink-0">
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <circle cx="12" cy="12" r="9" stroke-opacity="0.35"/>
+                            <path d="M12 12 L21 12" stroke-linecap="round"/>
+                            <path d="M12 12 L16.86 4.4" stroke-linecap="round"/>
+                            <path d="M21 12 A 9 9 0 0 0 16.86 4.4" stroke="#fbbf24" stroke-width="2.8" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Тригонометрія наочно</h1>
+                        <p class="text-xs text-slate-500 font-medium">Радіани, градуси та кут повороту</p>
+                    </div>
+                </div>
+
+                <!-- Навігаційні вкладки -->
+                <nav class="flex overflow-x-auto pb-1 md:pb-0 gap-1.5 no-scrollbar" aria-label="Розділи">
+                    <button onclick="switchTab('radian')" id="tab-radian" class="tab-btn px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all flex items-center gap-2 bg-blue-600 text-white shadow-sm">
+                        <span class="w-5 h-5 rounded-full bg-white/20 text-xs flex items-center justify-center">1</span>
+                        Що таке 1 радіан?
+                    </button>
+                    <button onclick="switchTab('converter')" id="tab-converter" class="tab-btn px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all flex items-center gap-2 text-slate-600 hover:bg-slate-100">
+                        <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-xs flex items-center justify-center">2</span>
+                        Градуси та радіани
+                    </button>
+                    <button onclick="switchTab('rotation')" id="tab-rotation" class="tab-btn px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all flex items-center gap-2 text-slate-600 hover:bg-slate-100">
+                        <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-xs flex items-center justify-center">3</span>
+                        Кут повороту
+                    </button>
+                    <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all flex items-center gap-2 text-slate-600 hover:bg-slate-100">
+                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 text-xs flex items-center justify-center">✓</span>
+                        Міні-тренажер
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основний контент -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ===================================================================== -->
+        <!-- РОЗДІЛ 1: ЩО ТАКЕ 1 РАДІАН?                                           -->
+        <!-- ===================================================================== -->
+        <section id="section-radian" class="tab-section grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Ліва колонка: Інтерактивний Canvas -->
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 flex flex-col">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                            Геометричний зміст
+                        </span>
+                        <h2 class="text-lg font-bold text-slate-900 mt-1">Намотування радіуса на коло</h2>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="animateOneRadian()" id="btn-animate-rad" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-95 text-white text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+                            Показати 1 рад
+                        </button>
+                        <button onclick="animateFullCircle()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+                            Повне коло (2π)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Контейнер для адаптивного Canvas -->
+                <div class="relative w-full aspect-square max-h-[480px] mx-auto bg-slate-50/70 rounded-xl border border-slate-100 overflow-hidden">
+                    <canvas id="canvas-radian" class="w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+                    <!-- Плаваюча підказка -->
+                    <div class="absolute bottom-3 left-3 right-3 flex flex-wrap justify-between items-center gap-2 pointer-events-none text-xs">
+                        <span class="bg-white/90 backdrop-blur px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-600 shadow-sm">
+                            💡 Тягніть точку на колі або рухайте повзунок
+                        </span>
+                        <span id="rad1-badge" class="bg-blue-600 text-white font-mono font-semibold px-3 py-1.5 rounded-lg shadow-sm">
+                            l = 1.00 · R
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Права колонка: Керування та теорія -->
+            <div class="lg:col-span-5 flex flex-col gap-5">
+                <!-- Панель керування -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-5">
+                    <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                        <span class="w-2 h-5 bg-blue-600 rounded-full"></span>
+                        Параметри експерименту
+                    </h3>
+
+                    <!-- Слайдер довжини дуги (у радіанах) -->
+                    <div>
+                        <div class="flex justify-between text-sm mb-1.5">
+                            <label for="slider-rad-arc" class="font-medium text-slate-700">Довжина дуги (у радіусах):</label>
+                            <span id="val-rad-arc" class="font-mono font-bold text-blue-600">1.00 рад (57.3°)</span>
+                        </div>
+                        <input type="range" id="slider-rad-arc" min="0" max="6.283185" step="0.01" value="1" class="w-full">
+                        <!-- Швидкі кнопки цілих радіан -->
+                        <div class="grid grid-cols-7 gap-1.5 mt-3">
+                            <button onclick="setRadianDemo(1)" class="py-1.5 px-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-mono text-xs font-bold transition">1 рад</button>
+                            <button onclick="setRadianDemo(2)" class="py-1.5 px-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-mono text-xs font-semibold transition">2 рад</button>
+                            <button onclick="setRadianDemo(3)" class="py-1.5 px-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-mono text-xs font-semibold transition">3 рад</button>
+                            <button onclick="setRadianDemo(Math.PI)" class="py-1.5 px-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 font-mono text-xs font-bold transition">π ≈ 3.14</button>
+                            <button onclick="setRadianDemo(4)" class="py-1.5 px-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-mono text-xs font-semibold transition">4 рад</button>
+                            <button onclick="setRadianDemo(5)" class="py-1.5 px-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-mono text-xs font-semibold transition">5 рад</button>
+                            <button onclick="setRadianDemo(2*Math.PI)" class="py-1.5 px-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-mono text-xs font-bold transition">2π ≈ 6.28</button>
+                        </div>
+                    </div>
+
+                    <!-- Слайдер радіуса кола R -->
+                    <div class="pt-3 border-t border-slate-100">
+                        <div class="flex justify-between text-sm mb-1.5">
+                            <label for="slider-rad-radius" class="font-medium text-slate-700">Радіус кола <span class="font-mono font-bold">R</span>:</label>
+                            <span id="val-rad-radius" class="font-mono font-semibold text-slate-600">140 пікс.</span>
+                        </div>
+                        <input type="range" id="slider-rad-radius" min="85" max="175" step="1" value="145" class="w-full">
+                        <p class="text-xs text-slate-500 mt-1.5">
+                            Зверніть увагу: зміна розміру кола <span class="font-mono">R</span> <strong>не змінює</strong> величину кута в 1 радіан!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Поточні вимірювання -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-blue-50/80 border border-blue-200 rounded-2xl p-4">
+                        <div class="text-xs font-semibold text-blue-700 uppercase tracking-wider">Радіанна міра</div>
+                        <div id="readout-rad-val" class="text-2xl font-mono font-bold text-blue-900 mt-1">1.00 рад</div>
+                        <div class="text-xs text-blue-600 mt-1 font-mono">α = l / R</div>
+                    </div>
+                    <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4">
+                        <div class="text-xs font-semibold text-amber-700 uppercase tracking-wider">Градусна міра</div>
+                        <div id="readout-deg-val" class="text-2xl font-mono font-bold text-amber-900 mt-1">57.30°</div>
+                        <div class="text-xs text-amber-700 mt-1">1 рад ≈ 57° 17′ 45″</div>
+                    </div>
+                </div>
+
+                <!-- Теоретична довідка -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3 text-sm leading-relaxed text-slate-600">
+                    <h3 class="font-bold text-slate-900 text-base">Означення 1 радіана</h3>
+                    <p>
+                        <strong class="text-slate-900">1 радіан</strong> — це центральний кут, довжина дуги якого дорівнює радіусу кола (<span class="font-mono font-semibold text-amber-600">l = R</span>).
+                    </p>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5 text-xs sm:text-sm">
+                        <p>• У півколі (180°) вміщується трохи більше трьох радіусів — рівно <strong>π ≈ 3.14159</strong> радіан.</p>
+                        <p>• У повному колі (360°) вміщується <strong>2π ≈ 6.28318</strong> радіан, оскільки довжина кола <span class="font-mono">C = 2πR</span>.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- РОЗДІЛ 2: ЗВ'ЯЗОК ГРАДУСІВ ТА РАДІАН (КОНВЕРТЕР ТА ОДИНИЧНЕ КОЛО)      -->
+        <!-- ===================================================================== -->
+        <section id="section-converter" class="tab-section hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Ліва колонка: Одиничне коло -->
+            <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                            Інтерактивне одиничне коло
+                        </span>
+                        <h2 class="text-lg font-bold text-slate-900 mt-1">Табличні та довільні кути</h2>
+                    </div>
+                    <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer select-none bg-slate-100 px-3 py-1.5 rounded-lg">
+                        <input type="checkbox" id="chk-snap-angles" checked class="rounded text-blue-600 focus:ring-blue-500">
+                        Прилипання до табличних кутів
+                    </label>
+                </div>
+
+                <div class="relative w-full aspect-square max-h-[480px] mx-auto bg-slate-50/70 rounded-xl border border-slate-100 overflow-hidden">
+                    <canvas id="canvas-converter" class="w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+                    <div class="absolute bottom-3 left-3 bg-white/90 backdrop-blur px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-600 pointer-events-none shadow-sm">
+                        💡 Обертайте промінь або клікайте по мітках на колі
+                    </div>
+                </div>
+
+                <!-- Швидкі кнопки популярних кутів -->
+                <div class="mt-4">
+                    <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Швидкий вибір табличних значень:</div>
+                    <div id="preset-angles-grid" class="flex flex-wrap gap-1.5">
+                        <!-- Генерується через JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Права колонка: Двосторонній конвертер та формули -->
+            <div class="lg:col-span-6 flex flex-col gap-5">
+                <!-- Картка результату -->
+                <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-6 shadow-md">
+                    <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-4">Поточне значення кута</div>
+                    <div class="grid grid-cols-3 gap-3 text-center">
+                        <div class="bg-white/10 rounded-xl p-3 backdrop-blur-sm">
+                            <div class="text-xs text-slate-300 mb-1">Градуси</div>
+                            <div id="conv-disp-deg" class="text-xl sm:text-2xl font-mono font-bold text-amber-400">45°</div>
+                        </div>
+                        <div class="bg-white/10 rounded-xl p-3 backdrop-blur-sm border border-blue-400/30">
+                            <div class="text-xs text-blue-200 mb-1">Радіани (через π)</div>
+                            <div id="conv-disp-pi" class="text-xl sm:text-2xl font-mono font-bold text-blue-300">π / 4</div>
+                        </div>
+                        <div class="bg-white/10 rounded-xl p-3 backdrop-blur-sm">
+                            <div class="text-xs text-slate-300 mb-1">Радіани (число)</div>
+                            <div id="conv-disp-dec" class="text-xl sm:text-2xl font-mono font-bold text-emerald-400">0.7854</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Двосторонній калькулятор-конвертер -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+                    <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                        <span class="w-2 h-5 bg-indigo-600 rounded-full"></span>
+                        Двосторонній конвертер
+                    </h3>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Ввід градусів -->
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 transition">
+                            <label for="input-deg" class="block text-xs font-semibold text-slate-500 uppercase mb-1">Введіть градуси (°)</label>
+                            <div class="flex items-center">
+                                <input type="number" id="input-deg" value="45" step="any" class="w-full bg-transparent font-mono text-lg font-bold text-slate-900 focus:outline-none" placeholder="Напр. 60">
+                                <span class="text-slate-400 font-bold text-lg ml-1">°</span>
+                            </div>
+                        </div>
+
+                        <!-- Ввід радіан -->
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 transition">
+                            <label for="input-rad" class="block text-xs font-semibold text-slate-500 uppercase mb-1">Введіть радіани (можна з pi)</label>
+                            <div class="flex items-center">
+                                <input type="text" id="input-rad" value="pi/4" class="w-full bg-transparent font-mono text-lg font-bold text-slate-900 focus:outline-none" placeholder="pi/3, 2*pi, 1.5">
+                                <button onclick="insertPiSymbol()" title="Вставити π" class="ml-1 px-2 py-0.5 rounded bg-indigo-100 hover:bg-indigo-200 text-indigo-700 font-mono text-sm font-bold transition">π</button>
+                            </div>
+                        </div>
+                    </div>
+                    <p id="conv-error-msg" class="text-xs text-rose-600 hidden font-medium">Некоректний формат. Спробуйте наприклад: 120 або 2*pi/3 або 1.57</p>
+                </div>
+
+                <!-- Покрокові формули переведення -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+                    <h3 class="font-bold text-slate-900 text-base">Покрокове обчислення за формулами</h3>
+
+                    <div class="grid grid-cols-1 gap-3">
+                        <!-- З градусів у радіани -->
+                        <div class="p-4 rounded-xl bg-blue-50/60 border border-blue-100">
+                            <div class="text-xs font-bold text-blue-800 uppercase tracking-wide mb-1.5">1. З градусів у радіани:</div>
+                            <div class="text-sm text-slate-700 font-mono bg-white px-3 py-2 rounded-lg border border-blue-100 overflow-x-auto" id="step-deg-to-rad">
+                                α_рад = 45° · (π / 180°) = π / 4 ≈ 0.7854 рад
+                            </div>
+                        </div>
+
+                        <!-- З радіан у градуси -->
+                        <div class="p-4 rounded-xl bg-amber-50/60 border border-amber-100">
+                            <div class="text-xs font-bold text-amber-800 uppercase tracking-wide mb-1.5">2. З радіан у градуси:</div>
+                            <div class="text-sm text-slate-700 font-mono bg-white px-3 py-2 rounded-lg border border-amber-100 overflow-x-auto" id="step-rad-to-deg">
+                                α° = (π / 4) · (180° / π) = 45°
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- РОЗДІЛ 3: КУТ ПОВОРОТУ ТА ЙОГО НАПРЯМОК                               -->
+        <!-- ===================================================================== -->
+        <section id="section-rotation" class="tab-section hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Ліва колонка: Canvas зі спіраллю повороту -->
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 flex flex-col">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            Тригонометричне коло
+                        </span>
+                        <h2 class="text-lg font-bold text-slate-900 mt-1">Напрямок обертання та повні оберти</h2>
+                    </div>
+                    <button onclick="resetRotationAngle()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                        Скинути до 0°
+                    </button>
+                </div>
+
+                <div class="relative w-full aspect-square max-h-[480px] mx-auto bg-slate-50/70 rounded-xl border border-slate-100 overflow-hidden">
+                    <canvas id="canvas-rotation" class="w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+                    <!-- Індикатор напрямку -->
+                    <div id="rot-direction-badge" class="absolute top-3 left-3 px-3 py-1.5 rounded-lg text-xs font-bold shadow-sm border bg-emerald-50 text-emerald-700 border-emerald-200">
+                        ↺ Проти годинникової стрілки (+)
+                    </div>
+                    <div class="absolute bottom-3 left-3 right-3 text-center pointer-events-none">
+                        <span class="inline-block bg-white/90 backdrop-blur px-3 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-600 shadow-sm">
+                            💡 Перетягуйте рухомий радіус по колу на кілька обертів у будь-який бік
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Права колонка: Керування та аналіз кута -->
+            <div class="lg:col-span-5 flex flex-col gap-5">
+                <!-- Панель керування кутом повороту -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h3 class="font-bold text-slate-900">Кут повороту α</h3>
+                        <span id="rot-angle-big" class="font-mono text-2xl font-bold text-blue-600">+120°</span>
+                    </div>
+
+                    <!-- Слайдер від -720 до +720 градусів -->
+                    <div>
+                        <input type="range" id="slider-rotation" min="-720" max="720" step="1" value="120" class="w-full">
+                        <div class="flex justify-between text-xs font-mono text-slate-400 mt-1">
+                            <span>-720° (-4π)</span>
+                            <span>-360° (-2π)</span>
+                            <span>0°</span>
+                            <span>+360° (+2π)</span>
+                            <span>+720° (+4π)</span>
+                        </div>
+                    </div>
+
+                    <!-- Кнопки додавання/віднімання обертів -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
+                        <button onclick="addRotationDelta(-360)" class="py-2 px-2 rounded-xl bg-orange-50 hover:bg-orange-100 border border-orange-200 text-orange-800 font-mono text-xs font-bold transition">-360° (-2π)</button>
+                        <button onclick="addRotationDelta(-90)" class="py-2 px-2 rounded-xl bg-orange-50 hover:bg-orange-100 border border-orange-200 text-orange-800 font-mono text-xs font-bold transition">-90° (-π/2)</button>
+                        <button onclick="addRotationDelta(90)" class="py-2 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 font-mono text-xs font-bold transition">+90° (+π/2)</button>
+                        <button onclick="addRotationDelta(360)" class="py-2 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 font-mono text-xs font-bold transition">+360° (+2π)</button>
+                    </div>
+                </div>
+
+                <!-- Характеристики кута -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+                    <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                        <span class="w-2 h-5 bg-emerald-500 rounded-full"></span>
+                        Розклад та положення на площині
+                    </h3>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                            <div class="text-xs text-slate-500 font-medium">Координатна чверть</div>
+                            <div id="rot-quadrant" class="text-lg font-bold text-slate-900 mt-0.5">II чверть</div>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                            <div class="text-xs text-slate-500 font-medium">У радіанах</div>
+                            <div id="rot-rad-val" class="text-lg font-mono font-bold text-indigo-600 mt-0.5">2π / 3</div>
+                        </div>
+                    </div>
+
+                    <!-- Формула повних обертів -->
+                    <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-200 space-y-2">
+                        <div class="text-xs font-bold text-blue-800 uppercase">Запис у вигляді α = α₀ + 360° · k:</div>
+                        <div id="rot-formula-deg" class="font-mono text-sm sm:text-base font-bold text-slate-900 bg-white px-3 py-2 rounded-lg border border-blue-100">
+                            120° = 120° + 360° · 0
+                        </div>
+                        <div id="rot-formula-rad" class="font-mono text-sm font-semibold text-indigo-700 bg-white px-3 py-2 rounded-lg border border-blue-100">
+                            2π/3 = 2π/3 + 2π · 0
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Пам'ятка про знаки -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-2.5 text-sm text-slate-600">
+                    <h4 class="font-bold text-slate-900">Правило знаків при повороті:</h4>
+                    <div class="flex items-start gap-2.5">
+                        <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center shrink-0 mt-0.5">+</span>
+                        <p><strong class="text-emerald-700">Додатний кут:</strong> поворот від додатної півосі <span class="font-mono">OX</span> <strong>проти годинникової стрілки</strong>.</p>
+                    </div>
+                    <div class="flex items-start gap-2.5">
+                        <span class="w-6 h-6 rounded-full bg-orange-100 text-orange-700 font-bold flex items-center justify-center shrink-0 mt-0.5">−</span>
+                        <p><strong class="text-orange-700">Від'ємний кут:</strong> поворот від додатної півосі <span class="font-mono">OX</span> <strong>за годинниковою стрілкою</strong>.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- РОЗДІЛ 4: МІНІ-ТРЕНАЖЕР (ПЕРЕВІРКА ЗНАНЬ)                             -->
+        <!-- ===================================================================== -->
+        <section id="section-quiz" class="tab-section hidden max-w-4xl mx-auto">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <!-- Шапка тренажера -->
+                <div class="bg-slate-900 text-white p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                            Інтерактивна перевірка знань
+                        </span>
+                        <h2 class="text-xl font-bold mt-1">Міні-тренажер</h2>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="text-right">
+                            <div class="text-xs text-slate-400">Правильних відповідей</div>
+                            <div class="font-mono text-xl font-bold text-emerald-400"><span id="quiz-score">0</span> / <span id="quiz-total">0</span></div>
+                        </div>
+                        <button onclick="generateNewQuestion()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold transition shadow-sm">
+                            Нове завдання ↻
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Тіло тренажера -->
+                <div class="p-5 sm:p-8">
+                    <!-- Тип завдання (бейдж) -->
+                    <div class="mb-4">
+                        <span id="quiz-type-badge" class="inline-block px-3 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold uppercase tracking-wider">
+                            Тип завдання
+                        </span>
+                    </div>
+
+                    <!-- Текст питання -->
+                    <h3 id="quiz-question-text" class="text-lg sm:text-xl font-bold text-slate-900 mb-6">
+                        Завантаження завдання...
+                    </h3>
+
+                    <!-- Варіанти відповіді (для тестових завдань) -->
+                    <div id="quiz-options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+                        <!-- Генерується JS -->
+                    </div>
+
+                    <!-- Інтерактивне коло (для завдань на побудову кута) -->
+                    <div id="quiz-interactive-container" class="hidden flex-col items-center mb-6">
+                        <div class="relative w-full max-w-[340px] aspect-square bg-slate-50 rounded-xl border border-slate-200 overflow-hidden mb-4">
+                            <canvas id="canvas-quiz" class="w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+                            <div id="quiz-canvas-readout" class="absolute top-3 left-3 bg-white/95 px-3 py-1.5 rounded-lg border border-slate-200 font-mono text-sm font-bold text-blue-700 shadow-sm">
+                                Поточний кут: 0°
+                            </div>
+                        </div>
+                        <button id="btn-check-canvas-quiz" onclick="checkCanvasQuizAnswer()" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-sm transition">
+                            Перевірити положення променя
+                        </button>
+                    </div>
+
+                    <!-- Блок зворотного зв'язку та пояснення -->
+                    <div id="quiz-feedback" class="hidden rounded-xl p-4 border mb-4 transition-all">
+                        <div class="flex items-start gap-3">
+                            <div id="quiz-feedback-icon" class="w-7 h-7 rounded-full flex items-center justify-center font-bold shrink-0 mt-0.5"></div>
+                            <div class="space-y-1">
+                                <div id="quiz-feedback-title" class="font-bold text-base"></div>
+                                <p id="quiz-feedback-desc" class="text-sm leading-relaxed"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Кнопка наступного питання -->
+                    <div class="flex justify-end">
+                        <button id="btn-next-question" onclick="generateNewQuestion()" class="hidden px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition flex items-center gap-2">
+                            Наступне завдання
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Футер -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
+            Інтерактивний освітній додаток з математики (Алгебра та початки аналізу, 10 клас) • Візуалізація радіанної міри кута
+        </div>
+    </footer>
+
+    <!-- ========================================================================= -->
+    <!-- JAVASCRIPT ЛОГІКА ТА CANVAS-ВІЗУАЛІЗАЦІЇ                                  -->
+    <!-- ========================================================================= -->
+    <script>
+        // =========================================================================
+        // 1. ГЛОБАЛЬНИЙ СТАН ТА УТИЛІТИ
+        // =========================================================================
+        const state = {
+            activeTab: 'radian',
+            // Розділ 1: 1 Радіан
+            rad1: {
+                arcRad: 1.0,       // поточна довжина дуги в радіусах (радіанах)
+                radiusPx: 145,     // радіус кола в пікселях
+                animating: false,
+                animId: null,
+                dragging: false
+            },
+            // Розділ 2: Конвертер
+            conv: {
+                deg: 45,
+                dragging: false
+            },
+            // Розділ 3: Кут повороту
+            rot: {
+                deg: 120,
+                dragging: false,
+                lastMouseAngle: 0
+            },
+            // Розділ 4: Тренажер
+            quiz: {
+                score: 0,
+                total: 0,
+                answered: false,
+                currentTask: null,
+                userCanvasDeg: 0,
+                dragging: false
+            }
+        };
+
+        // Популярні табличні кути
+        const STANDARD_ANGLES = [
+            { deg: 0, piText: '0', num: 0, den: 1 },
+            { deg: 30, piText: 'π/6', num: 1, den: 6 },
+            { deg: 45, piText: 'π/4', num: 1, den: 4 },
+            { deg: 60, piText: 'π/3', num: 1, den: 3 },
+            { deg: 90, piText: 'π/2', num: 1, den: 2 },
+            { deg: 120, piText: '2π/3', num: 2, den: 3 },
+            { deg: 135, piText: '3π/4', num: 3, den: 4 },
+            { deg: 150, piText: '5π/6', num: 5, den: 6 },
+            { deg: 180, piText: 'π', num: 1, den: 1 },
+            { deg: 210, piText: '7π/6', num: 7, den: 6 },
+            { deg: 225, piText: '5π/4', num: 5, den: 4 },
+            { deg: 240, piText: '4π/3', num: 4, den: 3 },
+            { deg: 270, piText: '3π/2', num: 3, den: 2 },
+            { deg: 300, piText: '5π/3', num: 5, den: 3 },
+            { deg: 315, piText: '7π/4', num: 7, den: 4 },
+            { deg: 330, piText: '11π/6', num: 11, den: 6 },
+            { deg: 360, piText: '2π', num: 2, den: 1 }
+        ];
+
+        // Звуковий синтезатор через Tone.js (без зовнішніх файлів)
+        let synth = null;
+        function playFeedbackSound(isSuccess) {
+            try {
+                if (typeof Tone === 'undefined') return;
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                if (!synth) {
+                    synth = new Tone.Synth({
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.01, decay: 0.15, sustain: 0.05, release: 0.2 }
+                    }).toDestination();
+                    synth.volume.value = -12;
+                }
+                if (isSuccess) {
+                    synth.triggerAttackRelease('C5', '16n');
+                    setTimeout(() => synth.triggerAttackRelease('E5', '16n'), 90);
+                } else {
+                    synth.triggerAttackRelease('A3', '16n');
+                }
+            } catch (e) {
+                // Ігноруємо помилки аудіо, якщо браузер блокує автозапуск
+            }
+        }
+
+        // Допоміжна функція НСД для скорочення дробів
+        function gcd(a, b) {
+            a = Math.abs(Math.round(a));
+            b = Math.abs(Math.round(b));
+            while (b) {
+                let t = b;
+                b = a % b;
+                a = t;
+            }
+            return a || 1;
+        }
+
+        // Форматування кута у вигляді дробу з π (якщо кратно 5° або близько до раціонального дробу)
+        function formatDegreesAsPi(deg) {
+            if (Math.abs(deg) < 1e-6) return '0';
+            // Перевіряємо, чи ділиться кут на 1 градус з невеликою похибкою
+            const rounded = Math.round(deg);
+            if (Math.abs(deg - rounded) < 0.05) {
+                const divisor = gcd(rounded, 180);
+                const num = rounded / divisor;
+                const den = 180 / divisor;
+                const sign = num < 0 ? '-' : '';
+                const absNum = Math.abs(num);
+                const numStr = absNum === 1 ? 'π' : `${absNum}π`;
+                if (den === 1) return `${sign}${numStr}`;
+                return `${sign}${numStr}/${den}`;
+            }
+            return (deg * Math.PI / 180).toFixed(3) + ' рад';
+        }
+
+        // Налаштування високої роздільної здатності (Retina / HiDPI) для Canvas
+        function setupHiDPICanvas(canvas) {
+            const rect = canvas.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return null;
+            const dpr = window.devicePixelRatio || 1;
+            if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+                canvas.width = Math.round(rect.width * dpr);
+                canvas.height = Math.round(rect.height * dpr);
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            return { ctx, width: rect.width, height: rect.height };
+        }
+
+        // Перемикання вкладок
+        window.switchTab = function(tabId) {
+            state.activeTab = tabId;
+            // Оновлюємо кнопки навігації
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white', 'shadow-sm');
+                btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+                const badge = btn.querySelector('span');
+                if (badge && btn.id !== 'tab-quiz') {
+                    badge.classList.remove('bg-white/20', 'text-white');
+                    badge.classList.add('bg-slate-200', 'text-slate-700');
+                }
+            });
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+                activeBtn.classList.add('bg-blue-600', 'text-white', 'shadow-sm');
+                const badge = activeBtn.querySelector('span');
+                if (badge && tabId !== 'quiz') {
+                    badge.classList.remove('bg-slate-200', 'text-slate-700');
+                    badge.classList.add('bg-white/20', 'text-white');
+                }
+            }
+
+            // Показуємо потрібну секцію
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`section-${tabId}`).classList.remove('hidden');
+
+            // Перемальовуємо відповідний Canvas
+            requestAnimationFrame(() => {
+                if (tabId === 'radian') drawRadianCanvas();
+                if (tabId === 'converter') drawConverterCanvas();
+                if (tabId === 'rotation') drawRotationCanvas();
+                if (tabId === 'quiz' && !state.quiz.currentTask) generateNewQuestion();
+                if (tabId === 'quiz' && state.quiz.currentTask?.type === 'canvas') drawQuizCanvas();
+            });
+        };
+
+        // =========================================================================
+        // 2. РОЗДІЛ 1: ЩО ТАКЕ 1 РАДІАН? (CANVAS + АНІМАЦІЯ)
+        // =========================================================================
+        function drawRadianCanvas() {
+            const canvas = document.getElementById('canvas-radian');
+            const setup = setupHiDPICanvas(canvas);
+            if (!setup) return;
+            const { ctx, width, height } = setup;
+
+            const cx = width / 2;
+            const cy = height / 2;
+            // Масштабуємо радіус під розмір екрану, зберігаючи пропорцію слайдера
+            const maxAllowedR = Math.min(width, height) * 0.38;
+            const scaleFactor = maxAllowedR / 175;
+            const R = state.rad1.radiusPx * scaleFactor;
+            const theta = state.rad1.arcRad; // в радіанах
+
+            ctx.clearRect(0, 0, width, height);
+
+            // 1. Координатні осі (легка сітка)
+            ctx.save();
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(20, cy); ctx.lineTo(width - 20, cy);
+            ctx.moveTo(cx, 20); ctx.lineTo(cx, height - 20);
+            ctx.stroke();
+            ctx.restore();
+
+            // 2. Основне коло
+            ctx.save();
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(cx, cy, R, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+
+            // 3. Позначки цілих радіан (1, 2, 3, π, 4, 5, 6, 2π) на колі
+            const intMarks = [
+                { val: 1, label: '1', color: '#d97706' },
+                { val: 2, label: '2', color: '#64748b' },
+                { val: 3, label: '3', color: '#64748b' },
+                { val: Math.PI, label: 'π', color: '#4f46e5' },
+                { val: 4, label: '4', color: '#64748b' },
+                { val: 5, label: '5', color: '#64748b' },
+                { val: 6, label: '6', color: '#64748b' },
+                { val: Math.PI * 2, label: '2π', color: '#059669' }
+            ];
+
+            intMarks.forEach(m => {
+                const mx = cx + R * Math.cos(-m.val);
+                const my = cy + R * Math.sin(-m.val);
+                const lx = cx + (R + 18) * Math.cos(-m.val);
+                const ly = cy + (R + 18) * Math.sin(-m.val);
+
+                // Засічка на колі
+                ctx.beginPath();
+                ctx.arc(mx, my, m.val === 1 || m.val === Math.PI ? 4 : 2.8, 0, Math.PI * 2);
+                ctx.fillStyle = m.color;
+                ctx.fill();
+
+                // Підпис
+                ctx.font = (m.val === 1 || m.val === Math.PI || m.label === '2π') ? 'bold 12px "JetBrains Mono"' : '11px "JetBrains Mono"';
+                ctx.fillStyle = m.color;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(m.label, lx, ly);
+            });
+
+            // 4. Зафарбований сектор центрального кута
+            if (theta > 0) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, R, 0, -theta, true);
+                ctx.closePath();
+                // Підсвічуємо особливим кольором, коли кут близький до 1 радіана
+                const isOneRad = Math.abs(theta - 1) < 0.025;
+                ctx.fillStyle = isOneRad ? 'rgba(245, 158, 11, 0.22)' : 'rgba(37, 99, 235, 0.14)';
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // 5. Еталонний відрізок радіуса R внизу для візуального порівняння довжини
+            const barY = height - 42;
+            const barStartX = cx - R / 2;
+            ctx.save();
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 4;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(barStartX, barY);
+            ctx.lineTo(barStartX + R, barY);
+            ctx.stroke();
+
+            // Засічки на кінцях еталонного відрізка
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(barStartX, barY - 5); ctx.lineTo(barStartX, barY + 5);
+            ctx.moveTo(barStartX + R, barY - 5); ctx.lineTo(barStartX + R, barY + 5);
+            ctx.stroke();
+
+            ctx.font = 'bold 12px "Inter"';
+            ctx.fillStyle = '#b45309';
+            ctx.textAlign = 'center';
+            ctx.fillText('Еталонна довжина радіуса R', cx, barY - 12);
+            ctx.restore();
+
+            // 6. Початковий радіус (горизонтально праворуч)
+            ctx.save();
+            ctx.strokeStyle = '#2563eb';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + R, cy);
+            ctx.stroke();
+
+            // Підпис R на радіусі
+            ctx.font = 'bold 13px "JetBrains Mono"';
+            ctx.fillStyle = '#1d4ed8';
+            ctx.textAlign = 'center';
+            ctx.fillText('R', cx + R * 0.5, cy + 16);
+            ctx.restore();
+
+            // 7. Рухомий радіус
+            const endX = cx + R * Math.cos(-theta);
+            const endY = cy + R * Math.sin(-theta);
+            ctx.save();
+            ctx.strokeStyle = '#2563eb';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(endX, endY);
+            ctx.stroke();
+            ctx.restore();
+
+            // 8. Намотана дуга (довжина l = theta * R)
+            if (theta > 0) {
+                ctx.save();
+                ctx.strokeStyle = Math.abs(theta - 1) < 0.025 ? '#f59e0b' : '#ea580c';
+                ctx.lineWidth = 5;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.arc(cx, cy, R, 0, -theta, true);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 9. Маленька дуга кута біля центру O
+            if (theta > 0.05) {
+                const innerR = Math.min(36, R * 0.32);
+                ctx.save();
+                ctx.strokeStyle = '#1e40af';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(cx, cy, innerR, 0, -theta, true);
+                ctx.stroke();
+
+                // Підпис кута всередині
+                const midAngle = -theta / 2;
+                const textR = innerR + 18;
+                ctx.font = 'bold 12px "JetBrains Mono"';
+                ctx.fillStyle = '#1e3a8a';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(`${theta.toFixed(2)} рад`, cx + textR * Math.cos(midAngle), cy + textR * Math.sin(midAngle));
+                ctx.restore();
+            }
+
+            // 10. Центр кола O та інтерактивна ручка на кінці дуги
+            ctx.beginPath();
+            ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#1e293b';
+            ctx.fill();
+
+            // Інтерактивна точка-ручка
+            ctx.beginPath();
+            ctx.arc(endX, endY, 9, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.lineWidth = 3.5;
+            ctx.strokeStyle = '#ea580c';
+            ctx.stroke();
+        }
+
+        function updateRadianUI() {
+            const rad = state.rad1.arcRad;
+            const deg = rad * (180 / Math.PI);
+            document.getElementById('slider-rad-arc').value = rad;
+            document.getElementById('val-rad-arc').textContent = `${rad.toFixed(2)} рад (${deg.toFixed(1)}°)`;
+            document.getElementById('readout-rad-val').textContent = `${rad.toFixed(2)} рад`;
+            document.getElementById('readout-deg-val').textContent = `${deg.toFixed(2)}°`;
+
+            const badge = document.getElementById('rad1-badge');
+            if (Math.abs(rad - 1) < 0.025) {
+                badge.textContent = '★ l = R (Рівно 1 радіан!)';
+                badge.className = 'bg-amber-500 text-white font-mono font-bold px-3 py-1.5 rounded-lg shadow-sm';
+            } else {
+                badge.textContent = `l = ${rad.toFixed(2)} · R`;
+                badge.className = 'bg-blue-600 text-white font-mono font-semibold px-3 py-1.5 rounded-lg shadow-sm';
+            }
+            drawRadianCanvas();
+        }
+
+        function setRadianDemo(targetRad) {
+            if (state.rad1.animId) cancelAnimationFrame(state.rad1.animId);
+            state.rad1.arcRad = targetRad;
+            updateRadianUI();
+        }
+        window.setRadianDemo = setRadianDemo;
+
+        function animateOneRadian() {
+            animateRadianTo(1.0, 900);
+        }
+        window.animateOneRadian = animateOneRadian;
+
+        function animateFullCircle() {
+            animateRadianTo(Math.PI * 2, 1800);
+        }
+        window.animateFullCircle = animateFullCircle;
+
+        function animateRadianTo(target, duration) {
+            if (state.rad1.animId) cancelAnimationFrame(state.rad1.animId);
+            const startVal = 0;
+            const startTime = performance.now();
+            function step(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                // Плавне сповільнення (easeOutCubic)
+                const ease = 1 - Math.pow(1 - progress, 3);
+                state.rad1.arcRad = startVal + (target - startVal) * ease;
+                updateRadianUI();
+                if (progress < 1) {
+                    state.rad1.animId = requestAnimationFrame(step);
+                }
+            }
+            state.rad1.animId = requestAnimationFrame(step);
+        }
+
+        // Обробка перетягування на Canvas розділу 1
+        function bindRadianCanvasEvents() {
+            const canvas = document.getElementById('canvas-radian');
+            const getAngle = (clientX, clientY) => {
+                const rect = canvas.getBoundingClientRect();
+                const cx = rect.width / 2;
+                const cy = rect.height / 2;
+                const dx = clientX - rect.left - cx;
+                const dy = clientY - rect.top - cy;
+                let angle = Math.atan2(-dy, dx);
+                if (angle < 0) angle += Math.PI * 2;
+                return angle;
+            };
+
+            const onDown = (e) => {
+                state.rad1.dragging = true;
+                if (state.rad1.animId) cancelAnimationFrame(state.rad1.animId);
+                const pt = e.touches ? e.touches[0] : e;
+                state.rad1.arcRad = getAngle(pt.clientX, pt.clientY);
+                updateRadianUI();
+            };
+            const onMove = (e) => {
+                if (!state.rad1.dragging) return;
+                e.preventDefault();
+                const pt = e.touches ? e.touches[0] : e;
+                let ang = getAngle(pt.clientX, pt.clientY);
+                // Легке прилипання до 1 рад та π
+                if (Math.abs(ang - 1) < 0.04) ang = 1;
+                if (Math.abs(ang - Math.PI) < 0.04) ang = Math.PI;
+                state.rad1.arcRad = ang;
+                updateRadianUI();
+            };
+            const onUp = () => { state.rad1.dragging = false; };
+
+            canvas.addEventListener('mousedown', onDown);
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onUp);
+
+            canvas.addEventListener('touchstart', onDown, { passive: false });
+            window.addEventListener('touchmove', onMove, { passive: false });
+            window.addEventListener('touchend', onUp);
+        }
+
+        // =========================================================================
+        // 3. РОЗДІЛ 2: ЗВ'ЯЗОК ГРАДУСІВ ТА РАДІАН (КОНВЕРТЕР)
+        // =========================================================================
+        function initPresetButtons() {
+            const container = document.getElementById('preset-angles-grid');
+            const quickList = [0, 30, 45, 60, 90, 120, 135, 150, 180, 270, 360];
+            quickList.forEach(deg => {
+                const item = STANDARD_ANGLES.find(a => a.deg === deg);
+                const btn = document.createElement('button');
+                btn.className = 'px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200 border border-slate-200 text-xs font-mono font-semibold text-slate-700 transition';
+                btn.innerHTML = `${deg}° <span class="text-slate-400">(${item.piText})</span>`;
+                btn.onclick = () => setConverterAngleFromDeg(deg, true);
+                container.appendChild(btn);
+            });
+        }
+
+        function drawConverterCanvas() {
+            const canvas = document.getElementById('canvas-converter');
+            const setup = setupHiDPICanvas(canvas);
+            if (!setup) return;
+            const { ctx, width, height } = setup;
+
+            const cx = width / 2;
+            const cy = height / 2;
+            const R = Math.min(width, height) * 0.36;
+            const rad = state.conv.deg * Math.PI / 180;
+
+            ctx.clearRect(0, 0, width, height);
+
+            // 1. Осі координат X та Y
+            ctx.save();
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(20, cy); ctx.lineTo(width - 20, cy);
+            ctx.moveTo(cx, 20); ctx.lineTo(cx, height - 20);
+            ctx.stroke();
+
+            // Підписи осей
+            ctx.font = 'bold 12px "Inter"';
+            ctx.fillStyle = '#64748b';
+            ctx.fillText('X', width - 16, cy - 8);
+            ctx.fillText('Y', cx + 8, 22);
+            ctx.restore();
+
+            // 2. Одиничне коло
+            ctx.save();
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(cx, cy, R, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+
+            // 3. Позначки табличних кутів на колі
+            STANDARD_ANGLES.forEach(item => {
+                if (item.deg === 360) return; // накладається на 0
+                const a = item.deg * Math.PI / 180;
+                const px = cx + R * Math.cos(-a);
+                const py = cy + R * Math.sin(-a);
+                const lx = cx + (R + 24) * Math.cos(-a);
+                const ly = cy + (R + 24) * Math.sin(-a);
+
+                // Пунктирний промінь для основних кутів
+                ctx.save();
+                ctx.strokeStyle = '#f1f5f9';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(px, py);
+                ctx.stroke();
+                ctx.restore();
+
+                // Точка на колі
+                const isSelected = Math.abs(((state.conv.deg % 360) + 360) % 360 - item.deg) < 0.5;
+                ctx.beginPath();
+                ctx.arc(px, py, isSelected ? 5.5 : 3.5, 0, Math.PI * 2);
+                ctx.fillStyle = isSelected ? '#2563eb' : '#94a3b8';
+                ctx.fill();
+
+                // Підпис у радіанах
+                ctx.font = isSelected ? 'bold 11px "JetBrains Mono"' : '10px "JetBrains Mono"';
+                ctx.fillStyle = isSelected ? '#1d4ed8' : '#64748b';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(item.piText, lx, ly);
+            });
+
+            // 4. Сектор кута
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            const normRad = ((rad % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+            if (Math.abs(state.conv.deg) >= 360) {
+                ctx.arc(cx, cy, R, 0, Math.PI * 2);
+            } else if (state.conv.deg >= 0) {
+                ctx.arc(cx, cy, R, 0, -rad, true);
+            } else {
+                ctx.arc(cx, cy, R, 0, -rad, false);
+            }
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(79, 70, 229, 0.14)';
+            ctx.fill();
+            ctx.restore();
+
+            // 5. Дуга кута
+            ctx.save();
+            ctx.strokeStyle = '#4f46e5';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            if (Math.abs(state.conv.deg) >= 360) {
+                ctx.arc(cx, cy, R, 0, Math.PI * 2);
+            } else if (state.conv.deg >= 0) {
+                ctx.arc(cx, cy, R, 0, -rad, true);
+            } else {
+                ctx.arc(cx, cy, R, 0, -rad, false);
+            }
+            ctx.stroke();
+            ctx.restore();
+
+            // 6. Початковий та рухомий радіуси
+            const endX = cx + R * Math.cos(-rad);
+            const endY = cy + R * Math.sin(-rad);
+
+            ctx.save();
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + R, cy);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#4f46e5';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(endX, endY);
+            ctx.stroke();
+            ctx.restore();
+
+            // 7. Інтерактивна ручка
+            ctx.beginPath();
+            ctx.arc(endX, endY, 9, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.lineWidth = 3.5;
+            ctx.strokeStyle = '#4f46e5';
+            ctx.stroke();
+        }
+
+        function setConverterAngleFromDeg(deg, updateInputs = true) {
+            state.conv.deg = deg;
+            const rad = deg * Math.PI / 180;
+            const piStr = formatDegreesAsPi(deg);
+
+            // Оновлення карток результатів
+            document.getElementById('conv-disp-deg').textContent = `${Number(deg.toFixed(2))}°`;
+            document.getElementById('conv-disp-pi').textContent = piStr;
+            document.getElementById('conv-disp-dec').textContent = rad.toFixed(4);
+
+            // Оновлення полів вводу
+            if (updateInputs) {
+                document.getElementById('input-deg').value = Number(deg.toFixed(2));
+                document.getElementById('input-rad').value = piStr.replace(' рад', '');
+                document.getElementById('conv-error-msg').classList.add('hidden');
+            }
+
+            // Покрокові формули
+            const degClean = Number(deg.toFixed(2));
+            document.getElementById('step-deg-to-rad').textContent =
+                `α_рад = ${degClean}° · (π / 180°) = ${piStr} ≈ ${rad.toFixed(4)} рад`;
+
+            const piExprForFormula = piStr.includes('π') ? piStr : `${rad.toFixed(4)}`;
+            document.getElementById('step-rad-to-deg').textContent =
+                `α° = (${piExprForFormula}) · (180° / π) = ${degClean}°`;
+
+            drawConverterCanvas();
+        }
+
+        // Парсер введення радіан (підтримує числа, дроби, вирази з pi або π)
+        function parseRadianInput(rawStr) {
+            if (!rawStr) return NaN;
+            let cleaned = rawStr.trim().toLowerCase()
+                .replace(/,/g, '.')
+                .replace(/π/g, 'pi')
+                .replace(/\s+/g, '');
+
+            // Додаємо знак множення перед pi, якщо написано наприклад "2pi" або "-3pi"
+            cleaned = cleaned.replace(/(\d)(pi)/g, '$1*$2');
+            cleaned = cleaned.replace(/(-)(pi)/g, '-1*$2');
+
+            // Перевірка безпеки: дозволені лише цифри, крапка, pi, +, -, *, /, дужки
+            if (!/^[0-9pi.+\-*/()]+$/.test(cleaned)) {
+                return NaN;
+            }
+            const expr = cleaned.replace(/pi/g, `(${Math.PI})`);
+            try {
+                const val = Function(`"use strict"; return (${expr});`)();
+                return typeof val === 'number' && isFinite(val) ? val : NaN;
+            } catch (e) {
+                return NaN;
+            }
+        }
+
+        function insertPiSymbol() {
+            const inp = document.getElementById('input-rad');
+            inp.value += 'π';
+            inp.focus();
+            inp.dispatchEvent(new Event('input'));
+        }
+        window.insertPiSymbol = insertPiSymbol;
+
+        function bindConverterEvents() {
+            const inpDeg = document.getElementById('input-deg');
+            const inpRad = document.getElementById('input-rad');
+            const errMsg = document.getElementById('conv-error-msg');
+
+            inpDeg.addEventListener('input', () => {
+                const val = parseFloat(inpDeg.value);
+                if (isNaN(val)) {
+                    errMsg.classList.remove('hidden');
+                    return;
+                }
+                errMsg.classList.add('hidden');
+                state.conv.deg = val;
+                const rad = val * Math.PI / 180;
+                const piStr = formatDegreesAsPi(val);
+                inpRad.value = piStr.replace(' рад', '');
+                setConverterAngleFromDeg(val, false);
+            });
+
+            inpRad.addEventListener('input', () => {
+                const radVal = parseRadianInput(inpRad.value);
+                if (isNaN(radVal)) {
+                    errMsg.classList.remove('hidden');
+                    return;
+                }
+                errMsg.classList.add('hidden');
+                const degVal = radVal * 180 / Math.PI;
+                inpDeg.value = Number(degVal.toFixed(2));
+                setConverterAngleFromDeg(degVal, false);
+            });
+
+            // Взаємодія мишкою / пальцем на Canvas конвертера
+            const canvas = document.getElementById('canvas-converter');
+            const updateFromPointer = (clientX, clientY) => {
+                const rect = canvas.getBoundingClientRect();
+                const dx = clientX - rect.left - rect.width / 2;
+                const dy = clientY - rect.top - rect.height / 2;
+                let deg = Math.atan2(-dy, dx) * 180 / Math.PI;
+                if (deg < 0) deg += 360;
+
+                // Прилипання до табличних кутів
+                if (document.getElementById('chk-snap-angles').checked) {
+                    for (const item of STANDARD_ANGLES) {
+                        if (Math.abs(deg - item.deg) < 4.5) {
+                            deg = item.deg === 360 ? 0 : item.deg;
+                            break;
+                        }
+                    }
+                } else {
+                    deg = Math.round(deg);
+                }
+                setConverterAngleFromDeg(deg, true);
+            };
+
+            canvas.addEventListener('mousedown', (e) => {
+                state.conv.dragging = true;
+                updateFromPointer(e.clientX, e.clientY);
+            });
+            window.addEventListener('mousemove', (e) => {
+                if (state.conv.dragging) updateFromPointer(e.clientX, e.clientY);
+            });
+            window.addEventListener('mouseup', () => { state.conv.dragging = false; });
+
+            canvas.addEventListener('touchstart', (e) => {
+                state.conv.dragging = true;
+                updateFromPointer(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: false });
+            window.addEventListener('touchmove', (e) => {
+                if (state.conv.dragging) {
+                    e.preventDefault();
+                    updateFromPointer(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: false });
+            window.addEventListener('touchend', () => { state.conv.dragging = false; });
+        }
+
+        // =========================================================================
+        // 4. РОЗДІЛ 3: КУТ ПОВОРОТУ ТА ЙОГО НАПРЯМОК (СПІРАЛЬ ОБЕРТІВ)
+        // =========================================================================
+        function drawRotationCanvas() {
+            const canvas = document.getElementById('canvas-rotation');
+            const setup = setupHiDPICanvas(canvas);
+            if (!setup) return;
+            const { ctx, width, height } = setup;
+
+            const cx = width / 2;
+            const cy = height / 2;
+            const R = Math.min(width, height) * 0.36;
+            const deg = state.rot.deg;
+            const rad = deg * Math.PI / 180;
+
+            ctx.clearRect(0, 0, width, height);
+
+            // 1. Підсвічування координатних чвертей
+            const quadrants = [
+                { label: 'I', x: cx + R * 0.55, y: cy - R * 0.55 },
+                { label: 'II', x: cx - R * 0.55, y: cy - R * 0.55 },
+                { label: 'III', x: cx - R * 0.55, y: cy + R * 0.55 },
+                { label: 'IV', x: cx + R * 0.55, y: cy + R * 0.55 }
+            ];
+            ctx.save();
+            ctx.font = 'bold 18px "Inter"';
+            ctx.fillStyle = 'rgba(148, 163, 184, 0.35)';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            quadrants.forEach(q => ctx.fillText(q.label, q.x, q.y));
+            ctx.restore();
+
+            // 2. Координатні осі
+            ctx.save();
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(20, cy); ctx.lineTo(width - 20, cy);
+            ctx.moveTo(cx, 20); ctx.lineTo(cx, height - 20);
+            ctx.stroke();
+
+            ctx.font = 'bold 12px "Inter"';
+            ctx.fillStyle = '#64748b';
+            ctx.fillText('X', width - 16, cy - 8);
+            ctx.fillText('Y', cx + 8, 22);
+            ctx.restore();
+
+            // 3. Одиничне коло
+            ctx.save();
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(cx, cy, R, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+
+            // 4. Початковий радіус (фіксований вздовж +OX)
+            ctx.save();
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + R, cy);
+            ctx.stroke();
+            ctx.restore();
+
+            // 5. Малювання спіралі кута повороту (показує напрямок і кількість обертів!)
+            const isPositive = deg >= 0;
+            const spiralColor = deg === 0 ? '#64748b' : (isPositive ? '#10b981' : '#f97316');
+
+            if (Math.abs(deg) > 1) {
+                ctx.save();
+                ctx.strokeStyle = spiralColor;
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+
+                const steps = Math.max(60, Math.ceil(Math.abs(deg) * 1.5));
+                const baseSpiralR = R * 0.24;
+                const growthPerRad = R * 0.055; // розширення спіралі з кожним обертом
+
+                let lastX = cx + baseSpiralR;
+                let lastY = cy;
+                ctx.moveTo(lastX, lastY);
+
+                for (let i = 1; i <= steps; i++) {
+                    const t = (i / steps) * rad;
+                    const currR = Math.min(R * 0.85, baseSpiralR + Math.abs(t) * growthPerRad);
+                    const x = cx + currR * Math.cos(-t);
+                    const y = cy + currR * Math.sin(-t);
+                    ctx.lineTo(x, y);
+                    lastX = x;
+                    lastY = y;
+                }
+                ctx.stroke();
+
+                // Стрілка на кінці спіралі
+                const finalSpiralR = Math.min(R * 0.85, baseSpiralR + Math.abs(rad) * growthPerRad);
+                const tipX = cx + finalSpiralR * Math.cos(-rad);
+                const tipY = cy + finalSpiralR * Math.sin(-rad);
+                // Дотичний напрямок до спіралі
+                const tangentAngle = -rad + (isPositive ? -Math.PI / 2 : Math.PI / 2);
+
+                ctx.fillStyle = spiralColor;
+                ctx.beginPath();
+                ctx.moveTo(tipX, tipY);
+                ctx.lineTo(tipX - 10 * Math.cos(tangentAngle - 0.45), tipY - 10 * Math.sin(tangentAngle - 0.45));
+                ctx.lineTo(tipX - 10 * Math.cos(tangentAngle + 0.45), tipY - 10 * Math.sin(tangentAngle + 0.45));
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // 6. Рухомий радіус
+            const endX = cx + R * Math.cos(-rad);
+            const endY = cy + R * Math.sin(-rad);
+
+            ctx.save();
+            ctx.strokeStyle = spiralColor;
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(endX, endY);
+            ctx.stroke();
+            ctx.restore();
+
+            // 7. Ручка на кінці рухомого радіуса
+            ctx.beginPath();
+            ctx.arc(endX, endY, 9.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.lineWidth = 3.5;
+            ctx.strokeStyle = spiralColor;
+            ctx.stroke();
+        }
+
+        function updateRotationUI() {
+            const deg = Math.round(state.rot.deg);
+            state.rot.deg = deg;
+            document.getElementById('slider-rotation').value = deg;
+
+            const signPrefix = deg > 0 ? '+' : '';
+            const bigEl = document.getElementById('rot-angle-big');
+            bigEl.textContent = `${signPrefix}${deg}°`;
+            bigEl.className = `font-mono text-2xl font-bold ${deg > 0 ? 'text-emerald-600' : (deg < 0 ? 'text-orange-600' : 'text-slate-700')}`;
+
+            // Бейдж напрямку
+            const dirBadge = document.getElementById('rot-direction-badge');
+            if (deg > 0) {
+                dirBadge.textContent = '↺ Проти годинникової стрілки (+)';
+                dirBadge.className = 'absolute top-3 left-3 px-3 py-1.5 rounded-lg text-xs font-bold shadow-sm border bg-emerald-50 text-emerald-700 border-emerald-200';
+            } else if (deg < 0) {
+                dirBadge.textContent = '↻ За годинниковою стрілкою (−)';
+                dirBadge.className = 'absolute top-3 left-3 px-3 py-1.5 rounded-lg text-xs font-bold shadow-sm border bg-orange-50 text-orange-700 border-orange-200';
+            } else {
+                dirBadge.textContent = '• Початкове положення (0°)';
+                dirBadge.className = 'absolute top-3 left-3 px-3 py-1.5 rounded-lg text-xs font-bold shadow-sm border bg-slate-100 text-slate-700 border-slate-200';
+            }
+
+            // Визначення чверті та розкладу α = α0 + 360° * k
+            const normDeg = ((deg % 360) + 360) % 360; // [0, 360)
+            const k = Math.floor(deg / 360);
+
+            let quadText = '';
+            if (normDeg === 0) quadText = 'Межа IV та I чвертей (вісь +OX)';
+            else if (normDeg === 90) quadText = 'Межа I та II чвертей (вісь +OY)';
+            else if (normDeg === 180) quadText = 'Межа II та III чвертей (вісь −OX)';
+            else if (normDeg === 270) quadText = 'Межа III та IV чвертей (вісь −OY)';
+            else if (normDeg > 0 && normDeg < 90) quadText = 'I чверть';
+            else if (normDeg > 90 && normDeg < 180) quadText = 'II чверть';
+            else if (normDeg > 180 && normDeg < 270) quadText = 'III чверть';
+            else quadText = 'IV чверть';
+
+            document.getElementById('rot-quadrant').textContent = quadText;
+            document.getElementById('rot-rad-val').textContent = formatDegreesAsPi(deg);
+
+            // Запис α = α0 + 360° * k
+            const kSign = k < 0 ? `(${k})` : `${k}`;
+            document.getElementById('rot-formula-deg').textContent =
+                `${deg}° = ${normDeg}° + 360° · ${kSign}`;
+
+            const radTotal = formatDegreesAsPi(deg).replace(' рад', '');
+            const radBase = formatDegreesAsPi(normDeg).replace(' рад', '');
+            document.getElementById('rot-formula-rad').textContent =
+                `${radTotal} = ${radBase} + 2π · ${kSign}`;
+
+            drawRotationCanvas();
+        }
+
+        function addRotationDelta(delta) {
+            let next = state.rot.deg + delta;
+            if (next > 720) next = 720;
+            if (next < -720) next = -720;
+            state.rot.deg = next;
+            updateRotationUI();
+        }
+        window.addRotationDelta = addRotationDelta;
+
+        function resetRotationAngle() {
+            state.rot.deg = 0;
+            updateRotationUI();
+        }
+        window.resetRotationAngle = resetRotationAngle;
+
+        function bindRotationEvents() {
+            const slider = document.getElementById('slider-rotation');
+            slider.addEventListener('input', () => {
+                state.rot.deg = parseInt(slider.value, 10);
+                updateRotationUI();
+            });
+
+            // Плавне перетягування по колу з підрахунком кількості обертів
+            const canvas = document.getElementById('canvas-rotation');
+            const getPointerAngle = (clientX, clientY) => {
+                const rect = canvas.getBoundingClientRect();
+                const dx = clientX - rect.left - rect.width / 2;
+                const dy = clientY - rect.top - rect.height / 2;
+                return Math.atan2(-dy, dx) * 180 / Math.PI; // [-180, 180]
+            };
+
+            const onDown = (e) => {
+                state.rot.dragging = true;
+                const pt = e.touches ? e.touches[0] : e;
+                state.rot.lastMouseAngle = getPointerAngle(pt.clientX, pt.clientY);
+            };
+
+            const onMove = (e) => {
+                if (!state.rot.dragging) return;
+                e.preventDefault();
+                const pt = e.touches ? e.touches[0] : e;
+                const currAngle = getPointerAngle(pt.clientX, pt.clientY);
+                let diff = currAngle - state.rot.lastMouseAngle;
+                // Корекція переходу через межу -180 / +180
+                if (diff > 180) diff -= 360;
+                if (diff < -180) diff += 360;
+
+                state.rot.lastMouseAngle = currAngle;
+                let nextDeg = state.rot.deg + diff;
+                nextDeg = Math.max(-720, Math.min(720, nextDeg));
+                state.rot.deg = nextDeg;
+                updateRotationUI();
+            };
+
+            const onUp = () => { state.rot.dragging = false; };
+
+            canvas.addEventListener('mousedown', onDown);
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onUp);
+
+            canvas.addEventListener('touchstart', onDown, { passive: false });
+            window.addEventListener('touchmove', onMove, { passive: false });
+            window.addEventListener('touchend', onUp);
+        }
+
+        // =========================================================================
+        // 5. РОЗДІЛ 4: МІНІ-ТРЕНАЖЕР (ПЕРЕВІРКА ЗНАНЬ)
+        // =========================================================================
+        const QUIZ_BANK = [
+            // Тип 1: Переведення градусів у радіани
+            {
+                type: 'choice',
+                badge: 'Градуси → Радіани',
+                question: 'Переведіть кут 150° у радіанну міру:',
+                options: ['5π / 6', '2π / 3', '3π / 4', '7π / 6'],
+                correctIndex: 0,
+                explanation: 'Використовуємо формулу α_рад = 150° · (π / 180°). Скорочуємо дріб 150/180 на 30 і отримуємо 5π / 6.'
+            },
+            {
+                type: 'choice',
+                badge: 'Градуси → Радіани',
+                question: 'Чому дорівнює кут −225° у радіанах?',
+                options: ['−5π / 4', '−3π / 4', '−7π / 4', '−4π / 3'],
+                correctIndex: 0,
+                explanation: '−225° · (π / 180°) = −(225/180)π. Ділимо чисельник і знаменник на 45: отримуємо −5π / 4.'
+            },
+            // Тип 2: Переведення радіан у градуси
+            {
+                type: 'choice',
+                badge: 'Радіани → Градуси',
+                question: 'Якій градусній мірі відповідає кут 4π / 3?',
+                options: ['240°', '120°', '210°', '300°'],
+                correctIndex: 0,
+                explanation: 'Підставляємо замість π значення 180°: (4 · 180°) / 3 = 4 · 60° = 240°.'
+            },
+            {
+                type: 'choice',
+                badge: 'Радіани → Градуси',
+                question: 'Приблизно скільки градусів становить кут 2 радіани?',
+                options: ['≈ 114.6°', '≈ 57.3°', '≈ 180°', '≈ 90°'],
+                correctIndex: 0,
+                explanation: 'Оскільки 1 радіан ≈ 57.3°, то 2 радіани ≈ 2 · 57.3° = 114.6° (або точно 360° / π).'
+            },
+            // Тип 3: Чверть та напрямок повороту
+            {
+                type: 'choice',
+                badge: 'Кут повороту та чверть',
+                question: 'У якій координатній чверті закінчується поворот на кут −210°?',
+                options: ['II чверть', 'III чверть', 'I чверть', 'IV чверть'],
+                correctIndex: 0,
+                explanation: 'Знак «−» означає рух за годинниковою стрілкою: проходимо IV чверть (−90°), III чверть (−180°) і зупиняємося у II чверті (−210°).'
+            },
+            {
+                type: 'choice',
+                badge: 'Кут повороту та чверть',
+                question: 'У якій чверті лежить кут 7π / 3?',
+                options: ['I чверть', 'II чверть', 'III чверть', 'IV чверть'],
+                correctIndex: 0,
+                explanation: 'Виділимо повний оберт: 7π/3 = 2π + π/3 (тобто 360° + 60°). Після повного оберту промінь потрапляє у I чверть (60°).'
+            },
+            // Тип 4: Побудова кута на інтерактивному колі
+            {
+                type: 'canvas',
+                badge: 'Практика на колі',
+                question: 'Встановіть на одиничному колі кут 135° (3π / 4):',
+                targetDeg: 135,
+                tolerance: 6,
+                explanation: '135° = 90° + 45° — це бісектриса II координатної чверті, що відповідає радіанній мірі 3π / 4.'
+            },
+            {
+                type: 'canvas',
+                badge: 'Практика на колі',
+                question: 'Встановіть на одиничному колі кут 300° (5π / 3):',
+                targetDeg: 300,
+                tolerance: 6,
+                explanation: '300° = 360° − 60° — промінь знаходиться у IV координатній чверті та відповідає 5π / 3.'
+            },
+            {
+                type: 'canvas',
+                badge: 'Практика на колі',
+                question: 'Встановіть на одиничному колі кут 210° (7π / 6):',
+                targetDeg: 210,
+                tolerance: 6,
+                explanation: '210° = 180° + 30° — промінь знаходиться у III координатній чверті (на 30° нижче від\'ємної півосі OX).'
+            }
+        ];
+
+        let lastQuestionIdx = -1;
+
+        function generateNewQuestion() {
+            let idx;
+            do {
+                idx = Math.floor(Math.random() * QUIZ_BANK.length);
+            } while (idx === lastQuestionIdx && QUIZ_BANK.length > 1);
+            lastQuestionIdx = idx;
+
+            const task = QUIZ_BANK[idx];
+            state.quiz.currentTask = task;
+            state.quiz.answered = false;
+            state.quiz.userCanvasDeg = 0;
+
+            document.getElementById('quiz-type-badge').textContent = task.badge;
+            document.getElementById('quiz-question-text').textContent = task.question;
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('btn-next-question').classList.add('hidden');
+
+            const optContainer = document.getElementById('quiz-options-container');
+            const canvasContainer = document.getElementById('quiz-interactive-container');
+
+            if (task.type === 'choice') {
+                optContainer.classList.remove('hidden');
+                canvasContainer.classList.add('hidden');
+                canvasContainer.classList.remove('flex');
+                optContainer.innerHTML = '';
+
+                // Перемішуємо варіанти відповідей
+                const indexedOptions = task.options.map((text, i) => ({
+                    text,
+                    isCorrect: i === task.correctIndex
+                })).sort(() => Math.random() - 0.5);
+
+                indexedOptions.forEach((opt) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'quiz-opt-btn p-4 rounded-xl border-2 border-slate-200 hover:border-blue-400 hover:bg-blue-50/50 text-left font-mono text-base font-bold text-slate-800 transition flex items-center justify-between';
+                    btn.innerHTML = `<span>${opt.text}</span>`;
+                    btn.onclick = () => handleChoiceAnswer(btn, opt.isCorrect, indexedOptions);
+                    optContainer.appendChild(btn);
+                });
+            } else {
+                optContainer.classList.add('hidden');
+                canvasContainer.classList.remove('hidden');
+                canvasContainer.classList.add('flex');
+                document.getElementById('btn-check-canvas-quiz').disabled = false;
+                document.getElementById('btn-check-canvas-quiz').classList.remove('opacity-50', 'cursor-not-allowed');
+                document.getElementById('quiz-canvas-readout').textContent = 'Поточний кут: 0°';
+                requestAnimationFrame(() => drawQuizCanvas());
+            }
+        }
+        window.generateNewQuestion = generateNewQuestion;
+
+        function handleChoiceAnswer(selectedBtn, isCorrect, allOptions) {
+            if (state.quiz.answered) return;
+            state.quiz.answered = true;
+            state.quiz.total++;
+
+            const buttons = document.querySelectorAll('.quiz-opt-btn');
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (allOptions[idx].isCorrect) {
+                    btn.classList.remove('border-slate-200', 'hover:border-blue-400');
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900');
+                    btn.innerHTML += '<span class="text-emerald-600 text-lg">✓</span>';
+                } else if (btn === selectedBtn && !isCorrect) {
+                    btn.classList.remove('border-slate-200');
+                    btn.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-900');
+                    btn.innerHTML += '<span class="text-rose-600 text-lg">✕</span>';
+                }
+            });
+
+            if (isCorrect) state.quiz.score++;
+            updateQuizScoreboard();
+            showQuizFeedback(isCorrect, state.quiz.currentTask.explanation);
+            playFeedbackSound(isCorrect);
+        }
+
+        function checkCanvasQuizAnswer() {
+            if (state.quiz.answered) return;
+            state.quiz.answered = true;
+            state.quiz.total++;
+
+            const task = state.quiz.currentTask;
+            const userDeg = state.quiz.userCanvasDeg;
+            const diff = Math.abs(userDeg - task.targetDeg);
+            const isCorrect = diff <= task.tolerance || Math.abs(diff - 360) <= task.tolerance;
+
+            if (isCorrect) state.quiz.score++;
+            updateQuizScoreboard();
+
+            const btn = document.getElementById('btn-check-canvas-quiz');
+            btn.disabled = true;
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+
+            drawQuizCanvas(true); // Показуємо правильний промінь на полотні
+            showQuizFeedback(
+                isCorrect,
+                `Ваш вибір: ${userDeg}°. ${task.explanation}`
+            );
+            playFeedbackSound(isCorrect);
+        }
+        window.checkCanvasQuizAnswer = checkCanvasQuizAnswer;
+
+        function updateQuizScoreboard() {
+            document.getElementById('quiz-score').textContent = state.quiz.score;
+            document.getElementById('quiz-total').textContent = state.quiz.total;
+        }
+
+        function showQuizFeedback(isCorrect, explanation) {
+            const box = document.getElementById('quiz-feedback');
+            const icon = document.getElementById('quiz-feedback-icon');
+            const title = document.getElementById('quiz-feedback-title');
+            const desc = document.getElementById('quiz-feedback-desc');
+
+            box.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-rose-50', 'border-rose-200', 'text-rose-900');
+            icon.classList.remove('bg-emerald-500', 'bg-rose-500', 'text-white');
+
+            if (isCorrect) {
+                box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+                icon.classList.add('bg-emerald-500', 'text-white');
+                icon.textContent = '✓';
+                title.textContent = 'Правильно! Чудова робота.';
+            } else {
+                box.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+                icon.classList.add('bg-rose-500', 'text-white');
+                icon.textContent = '!';
+                title.textContent = 'Не зовсім так. Розгляньмо пояснення:';
+            }
+
+            desc.textContent = explanation;
+            document.getElementById('btn-next-question').classList.remove('hidden');
+        }
+
+        function drawQuizCanvas(showTarget = false) {
+            const canvas = document.getElementById('canvas-quiz');
+            const setup = setupHiDPICanvas(canvas);
+            if (!setup) return;
+            const { ctx, width, height } = setup;
+
+            const cx = width / 2;
+            const cy = height / 2;
+            const R = Math.min(width, height) * 0.38;
+            const rad = state.quiz.userCanvasDeg * Math.PI / 180;
+
+            ctx.clearRect(0, 0, width, height);
+
+            // Осі
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(15, cy); ctx.lineTo(width - 15, cy);
+            ctx.moveTo(cx, 15); ctx.lineTo(cx, height - 15);
+            ctx.stroke();
+
+            // Коло
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(cx, cy, R, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Засічки кожні 30° та 45°
+            STANDARD_ANGLES.forEach(item => {
+                if (item.deg === 360) return;
+                const a = item.deg * Math.PI / 180;
+                ctx.beginPath();
+                ctx.arc(cx + R * Math.cos(-a), cy + R * Math.sin(-a), 3, 0, Math.PI * 2);
+                ctx.fillStyle = '#94a3b8';
+                ctx.fill();
+            });
+
+            // Якщо перевірено — показуємо цільовий кут зеленим
+            if (showTarget && state.quiz.currentTask) {
+                const tRad = state.quiz.currentTask.targetDeg * Math.PI / 180;
+                ctx.save();
+                ctx.strokeStyle = '#10b981';
+                ctx.lineWidth = 4;
+                ctx.setLineDash([6, 4]);
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(cx + R * Math.cos(-tRad), cy + R * Math.sin(-tRad));
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Початковий промінь
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + R, cy);
+            ctx.stroke();
+
+            // Промінь користувача
+            const endX = cx + R * Math.cos(-rad);
+            const endY = cy + R * Math.sin(-rad);
+            ctx.strokeStyle = '#2563eb';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(endX, endY);
+            ctx.stroke();
+
+            // Ручка
+            ctx.beginPath();
+            ctx.arc(endX, endY, 9, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.lineWidth = 3.5;
+            ctx.strokeStyle = '#2563eb';
+            ctx.stroke();
+        }
+
+        function bindQuizCanvasEvents() {
+            const canvas = document.getElementById('canvas-quiz');
+            const updatePointer = (clientX, clientY) => {
+                if (state.quiz.answered) return;
+                const rect = canvas.getBoundingClientRect();
+                const dx = clientX - rect.left - rect.width / 2;
+                const dy = clientY - rect.top - rect.height / 2;
+                let deg = Math.atan2(-dy, dx) * 180 / Math.PI;
+                if (deg < 0) deg += 360;
+                // Прилипання кожні 15 градусів для зручності на сенсорних екранах
+                deg = Math.round(deg / 15) * 15;
+                if (deg === 360) deg = 0;
+
+                state.quiz.userCanvasDeg = deg;
+                document.getElementById('quiz-canvas-readout').textContent = `Поточний кут: ${deg}°`;
+                drawQuizCanvas();
+            };
+
+            canvas.addEventListener('mousedown', (e) => {
+                state.quiz.dragging = true;
+                updatePointer(e.clientX, e.clientY);
+            });
+            window.addEventListener('mousemove', (e) => {
+                if (state.quiz.dragging) updatePointer(e.clientX, e.clientY);
+            });
+            window.addEventListener('mouseup', () => { state.quiz.dragging = false; });
+
+            canvas.addEventListener('touchstart', (e) => {
+                state.quiz.dragging = true;
+                updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: false });
+            window.addEventListener('touchmove', (e) => {
+                if (state.quiz.dragging) {
+                    e.preventDefault();
+                    updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: false });
+            window.addEventListener('touchend', () => { state.quiz.dragging = false; });
+        }
+
+        // =========================================================================
+        // 6. ІНІЦІАЛІЗАЦІЯ ДОДАТКА ПІСЛЯ ЗАВАНТАЖЕННЯ СТОРІНКИ
+        // =========================================================================
+        window.onload = function () {
+            // Слайдери розділу 1
+            const sliderArc = document.getElementById('slider-rad-arc');
+            const sliderRadius = document.getElementById('slider-rad-radius');
+
+            sliderArc.addEventListener('input', () => {
+                if (state.rad1.animId) cancelAnimationFrame(state.rad1.animId);
+                state.rad1.arcRad = parseFloat(sliderArc.value);
+                updateRadianUI();
+            });
+
+            sliderRadius.addEventListener('input', () => {
+                state.rad1.radiusPx = parseInt(sliderRadius.value, 10);
+                document.getElementById('val-rad-radius').textContent = `${state.rad1.radiusPx} пікс.`;
+                drawRadianCanvas();
+            });
+
+            // Прив'язка всіх подій
+            bindRadianCanvasEvents();
+            initPresetButtons();
+            bindConverterEvents();
+            bindRotationEvents();
+            bindQuizCanvasEvents();
+
+            // Початкове відмальовування
+            updateRadianUI();
+            setConverterAngleFromDeg(45, true);
+            updateRotationUI();
+
+            // Адаптація при зміні розміру вікна
+            window.addEventListener('resize', () => {
+                if (state.activeTab === 'radian') drawRadianCanvas();
+                if (state.activeTab === 'converter') drawConverterCanvas();
+                if (state.activeTab === 'rotation') drawRotationCanvas();
+                if (state.activeTab === 'quiz' && state.quiz.currentTask?.type === 'canvas') {
+                    drawQuizCanvas(state.quiz.answered);
+                }
+            });
+        };
+    </script>
+</body>
+</html>
