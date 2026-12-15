@@ -1,0 +1,1848 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Чотирикутники: Теорія, Симулятор та Тренажер НМТ</title>
+    <!-- Підключення Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Шрифт Inter та JetBrains Mono для математичних формул -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        notebook: {
+                            bg: '#fbfcfd',
+                            grid: '#e2e8f0',
+                            margin: '#fda4af',
+                            blue: '#1e3a8a',
+                            blueLight: '#eff6ff',
+                            lime: '#65a30d',
+                            limeBright: '#84cc16',
+                            emerald: '#059669'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Фон шкільного зошита у клітинку */
+        body {
+            background-color: #f8fafc;
+            background-image: 
+                linear-gradient(to right, rgba(148, 163, 184, 0.16) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: #0f172a;
+        }
+
+        /* Декоративна червона лінія поля зошита на великих екранах */
+        @media (min-width: 1280px) {
+            .notebook-margin-line {
+                position: fixed;
+                top: 0;
+                bottom: 0;
+                left: 3.5rem;
+                width: 2px;
+                background-color: rgba(244, 63, 94, 0.22);
+                pointer-events: none;
+                z-index: 0;
+            }
+        }
+
+        /* Кастомні стилі для повзунків (range inputs) */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 8px;
+            border-radius: 999px;
+            background: #cbd5e1;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #1e3a8a;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 5px rgba(15, 23, 42, 0.3);
+            margin-top: -6px;
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background: #65a30d;
+        }
+        input[type="range"]::-moz-range-track {
+            height: 8px;
+            border-radius: 999px;
+            background: #cbd5e1;
+        }
+        input[type="range"]::-moz-range-thumb {
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #1e3a8a;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 5px rgba(15, 23, 42, 0.3);
+        }
+
+        /* Плавна поява вкладок */
+        .tab-panel {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-lime-200 selection:text-blue-950">
+
+    <!-- Лінія поля шкільного зошита -->
+    <div class="notebook-margin-line hidden xl:block"></div>
+
+    <!-- Верхня панель навігації -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+                <!-- Логотип та назва курсу -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-900 to-blue-700 flex items-center justify-center text-white shadow-md">
+                            <!-- SVG іконка паралелограма -->
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                <polygon points="6,18 2,6 18,6 22,18" stroke-linejoin="round" fill="rgba(132, 204, 22, 0.25)"/>
+                                <line x1="6" y1="18" x2="18" y2="6" stroke-dasharray="2 2" stroke="#a3e635"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h1 class="text-lg sm:text-xl font-extrabold text-blue-950 tracking-tight">Чотирикутники</h1>
+                                <span class="px-2 py-0.5 text-xs font-bold rounded-full bg-lime-100 text-lime-800 border border-lime-300">НМТ</span>
+                            </div>
+                            <p class="text-xs text-slate-500 font-medium">Паралелограм • Прямокутник • Ромб</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Навігаційні вкладки -->
+                <nav class="flex bg-slate-100 p-1 rounded-xl border border-slate-200 overflow-x-auto" aria-label="Основна навігація">
+                    <button onclick="switchMainTab('theory')" id="nav-theory" class="nav-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-blue-900 text-white shadow-sm whitespace-nowrap">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                        <span>1. Теорія та шпаргалка</span>
+                    </button>
+                    <button onclick="switchMainTab('lab')" id="nav-lab" class="nav-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-blue-900 whitespace-nowrap">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                        <span>2. SVG-Лабораторія</span>
+                    </button>
+                    <button onclick="switchMainTab('quiz')" id="nav-quiz" class="nav-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-blue-900 whitespace-nowrap">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span>3. Тренажер НМТ</span>
+                        <span id="nav-score-badge" class="ml-1 px-1.5 py-0.2 text-xs rounded-md bg-emerald-100 text-emerald-800 font-bold">0/16</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основний контейнер контенту -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 relative z-10">
+
+        <!-- ===================================================================== -->
+        <!-- РОЗДІЛ 1: ТЕОРІЯ ТА ШПАРГАЛКА                                         -->
+        <!-- ===================================================================== -->
+        <section id="section-theory" class="tab-panel space-y-6">
+            <!-- Вступна плашка та швидкий фільтр тем -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-900 text-xs font-bold mb-2">
+                        <span class="w-2 h-2 rounded-full bg-lime-500"></span>
+                        Опорний конспект за матеріалами курсу
+                    </div>
+                    <h2 class="text-2xl font-extrabold text-slate-900">Довідник з геометрії: Чотирикутники</h2>
+                    <p class="text-sm text-slate-600 mt-1">Усі означення, властивості, ознаки та формули площ із наочними кресленнями.</p>
+                </div>
+                
+                <!-- Фільтри підтем -->
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="filterTheory('all')" class="theory-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-sm transition" data-filter="all">Усі теми (4)</button>
+                    <button onclick="filterTheory('quad')" class="theory-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition" data-filter="quad">Чотирикутник</button>
+                    <button onclick="filterTheory('parallelogram')" class="theory-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition" data-filter="parallelogram">Паралелограм</button>
+                    <button onclick="filterTheory('rectangle')" class="theory-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition" data-filter="rectangle">Прямокутник</button>
+                    <button onclick="filterTheory('rhombus')" class="theory-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition" data-filter="rhombus">Ромб</button>
+                </div>
+            </div>
+
+            <!-- Картка 1: Загальні відомості про чотирикутник -->
+            <article class="theory-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden" data-topic="quad">
+                <div class="bg-gradient-to-r from-blue-900 to-blue-800 px-6 py-4 flex items-center justify-between">
+                    <h3 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-lime-400 text-blue-950 font-extrabold text-sm flex items-center justify-center">01</span>
+                        Чотирикутник: означення, види та існування
+                    </h3>
+                    <span class="text-xs font-semibold text-blue-200 hidden sm:inline">Базові поняття</span>
+                </div>
+                
+                <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <!-- Текстовий блок -->
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="p-4 rounded-xl bg-blue-50/70 border-l-4 border-blue-900">
+                            <p class="text-sm sm:text-base text-slate-800 leading-relaxed">
+                                <strong class="text-blue-950">Чотирикутником</strong> називають фігуру, що складається із чотирьох точок (вершин) і чотирьох відрізків (сторін), які послідовно їх сполучають. При цьому жодні три з цих точок не лежать на одній прямій, а відрізки, які їх сполучають, не мають жодних інших спільних точок, крім даних.
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1">Периметр та сума кутів</div>
+                                <ul class="text-sm text-slate-700 space-y-1.5">
+                                    <li>• <strong>Периметр:</strong> <span class="font-mono font-bold text-blue-900">P = AB + BC + CD + AD</span></li>
+                                    <li>• <strong>Сума внутрішніх кутів:</strong> <span class="font-mono font-bold text-emerald-700">∠A + ∠B + ∠C + ∠D = 360°</span></li>
+                                    <li>• <strong>Опуклий чотирикутник</strong> лежить по один бік від кожної прямої, що містить його сторону (усі кути &lt; 180°). У <strong>неопуклого</strong> один кут більший за 180°.</li>
+                                </ul>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-lime-50/70 border border-lime-300">
+                                <div class="text-xs font-bold uppercase tracking-wider text-lime-800 mb-1">Нерівність чотирикутника</div>
+                                <p class="text-sm text-slate-700 mb-2">
+                                    Щоб із відрізків <span class="font-mono font-bold">a, b, c, d</span> можна було утворити чотирикутник, <strong>найдовший</strong> відрізок має бути <strong>меншим від суми трьох інших</strong>:
+                                </p>
+                                <div class="font-mono text-xs sm:text-sm font-bold text-blue-950 bg-white px-3 py-1.5 rounded-lg border border-lime-300 text-center">
+                                    max(a, b, c, d) &lt; сума 3 інших
+                                </div>
+                                <p class="text-xs text-slate-600 mt-2">
+                                    Приклад: зі сторін 5, 6, 7, 10 см утворити можна (<span class="font-mono">10 &lt; 5+6+7</span>), а зі сторін 2, 3, 4, 10 см — ні (<span class="font-mono">10 &gt; 9</span>).
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SVG-креслення -->
+                    <div class="lg:col-span-5 bg-slate-50 rounded-xl border border-slate-200 p-4 flex flex-col items-center">
+                        <svg viewBox="0 0 360 200" class="w-full max-w-sm h-auto">
+                            <!-- Опуклий чотирикутник -->
+                            <g transform="translate(10, 10)">
+                                <polygon points="30,145 20,35 145,25 160,150" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.5" stroke-linejoin="round"/>
+                                <!-- Кути -->
+                                <path d="M 30,127 A 18,18 0 0,1 48,145" fill="none" stroke="#059669" stroke-width="2"/>
+                                <path d="M 38,34 A 18,18 0 0,1 22,53" fill="none" stroke="#059669" stroke-width="2"/>
+                                <path d="M 147,43 A 18,18 0 0,1 127,27" fill="none" stroke="#059669" stroke-width="2"/>
+                                <path d="M 142,149 A 18,18 0 0,1 158,132" fill="none" stroke="#059669" stroke-width="2"/>
+                                <!-- Вершини -->
+                                <circle cx="30" cy="145" r="3.5" fill="#1e3a8a"/><text x="14" y="158" font-size="14" font-weight="bold" fill="#1e3a8a">A</text>
+                                <circle cx="20" cy="35" r="3.5" fill="#1e3a8a"/><text x="6" y="30" font-size="14" font-weight="bold" fill="#1e3a8a">B</text>
+                                <circle cx="145" cy="25" r="3.5" fill="#1e3a8a"/><text x="150" y="24" font-size="14" font-weight="bold" fill="#1e3a8a">C</text>
+                                <circle cx="160" cy="150" r="3.5" fill="#1e3a8a"/><text x="165" y="160" font-size="14" font-weight="bold" fill="#1e3a8a">D</text>
+                                <text x="90" y="182" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Опуклий (∠ &lt; 180°)</text>
+                            </g>
+
+                            <!-- Неопуклий чотирикутник -->
+                            <g transform="translate(195, 10)">
+                                <polygon points="65,95 20,25 145,75 30,150" fill="#ecfccb" stroke="#4d7c0f" stroke-width="2.5" stroke-linejoin="round"/>
+                                <!-- Кут > 180 при вершині A -->
+                                <path d="M 55,80 A 18,18 0 1,1 55,110" fill="none" stroke="#dc2626" stroke-width="2"/>
+                                <circle cx="65" cy="95" r="3.5" fill="#4d7c0f"/><text x="45" y="99" font-size="14" font-weight="bold" fill="#365314">A</text>
+                                <circle cx="20" cy="25" r="3.5" fill="#4d7c0f"/><text x="10" y="20" font-size="14" font-weight="bold" fill="#365314">B</text>
+                                <circle cx="145" cy="75" r="3.5" fill="#4d7c0f"/><text x="150" y="79" font-size="14" font-weight="bold" fill="#365314">C</text>
+                                <circle cx="30" cy="150" r="3.5" fill="#4d7c0f"/><text x="16" y="162" font-size="14" font-weight="bold" fill="#365314">D</text>
+                                <text x="80" y="182" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Неопуклий (∠A &gt; 180°)</text>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Картка 2: Паралелограм -->
+            <article class="theory-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden" data-topic="parallelogram">
+                <div class="bg-gradient-to-r from-blue-900 to-blue-800 px-6 py-4 flex items-center justify-between">
+                    <h3 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-lime-400 text-blue-950 font-extrabold text-sm flex items-center justify-center">02</span>
+                        Паралелограм: властивості, ознаки та площі
+                    </h3>
+                    <span class="text-xs font-semibold text-blue-200 hidden sm:inline">Ключова тема НМТ</span>
+                </div>
+
+                <div class="p-6 space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                        <div class="lg:col-span-7 space-y-4">
+                            <div class="p-4 rounded-xl bg-blue-50/70 border-l-4 border-blue-900">
+                                <p class="text-sm sm:text-base text-slate-800">
+                                    <strong class="text-blue-950">Паралелограмом</strong> називають чотирикутник, у якого протилежні сторони попарно паралельні (<span class="font-mono font-semibold">AB ∥ CD</span>, <span class="font-mono font-semibold">BC ∥ AD</span>).
+                                </p>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <!-- 5 Властивостей -->
+                                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                                    <h4 class="text-sm font-extrabold text-blue-950 mb-2 flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-blue-700"></span>
+                                        5 основних властивостей:
+                                    </h4>
+                                    <ol class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-decimal list-inside">
+                                        <li>Протилежні сторони рівні: <span class="font-mono font-semibold">AB = CD, BC = AD</span>.</li>
+                                        <li>Протилежні кути рівні: <span class="font-mono font-semibold">∠A = ∠C, ∠B = ∠D</span>.</li>
+                                        <li>Сума кутів, прилеглих до однієї сторони, дорівнює <span class="font-mono font-semibold">180°</span> (<span class="font-mono">∠A + ∠B = 180°</span>).</li>
+                                        <li>Діагоналі перетинаються та точкою перетину діляться навпіл (<span class="font-mono font-semibold">AO = OC, BO = OD</span>).</li>
+                                        <li>Діагональ ділить паралелограм на два рівні трикутники.</li>
+                                    </ol>
+                                </div>
+
+                                <!-- 4 Ознаки -->
+                                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                                    <h4 class="text-sm font-extrabold text-emerald-800 mb-2 flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                                        4 ознаки паралелограма:
+                                    </h4>
+                                    <ol class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-decimal list-inside">
+                                        <li>Якщо діагоналі чотирикутника перетинаються й точкою перетину діляться навпіл.</li>
+                                        <li>Якщо дві протилежні сторони паралельні та рівні.</li>
+                                        <li>Якщо протилежні сторони попарно рівні.</li>
+                                        <li>Якщо протилежні кути попарно рівні.</li>
+                                    </ol>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SVG креслення паралелограма з висотою, діагоналями та бісектрисою -->
+                        <div class="lg:col-span-5 bg-slate-50 rounded-xl border border-slate-200 p-4 flex flex-col items-center">
+                            <svg viewBox="0 0 360 220" class="w-full max-w-sm h-auto">
+                                <!-- Паралелограм ABCD -->
+                                <polygon points="45,175 95,45 315,45 265,175" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2.5" stroke-linejoin="round"/>
+                                <!-- Діагоналі -->
+                                <line x1="45" y1="175" x2="315" y2="45" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3"/>
+                                <line x1="95" y1="45" x2="265" y2="175" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3"/>
+                                <!-- Точка О -->
+                                <circle cx="180" cy="110" r="3.5" fill="#1e3a8a"/>
+                                <text x="176" y="98" font-size="13" font-weight="bold" fill="#1e3a8a">O</text>
+
+                                <!-- Висота BE -->
+                                <line x1="95" y1="45" x2="95" y2="175" stroke="#059669" stroke-width="2.2"/>
+                                <polyline points="95,163 107,163 107,175" fill="none" stroke="#059669" stroke-width="1.8"/>
+                                <text x="100" y="118" font-size="13" font-weight="bold" fill="#059669" font-style="italic">h<tspan dy="3" font-size="10">a</tspan></text>
+                                <text x="90" y="192" font-size="13" font-weight="bold" fill="#059669">E</text>
+
+                                <!-- Підписи сторін та вершин -->
+                                <text x="54" y="112" font-size="13" font-weight="bold" fill="#1e3a8a" font-style="italic">b</text>
+                                <text x="180" y="192" font-size="13" font-weight="bold" fill="#1e3a8a" font-style="italic">a</text>
+                                <path d="M 65,175 A 20,20 0 0,0 52,156" fill="none" stroke="#d97706" stroke-width="2"/>
+                                <text x="68" y="166" font-size="12" font-weight="bold" fill="#b45309">α</text>
+
+                                <!-- Вершини -->
+                                <circle cx="45" cy="175" r="3.5" fill="#1e3a8a"/><text x="28" y="182" font-size="14" font-weight="bold" fill="#1e3a8a">A</text>
+                                <circle cx="95" cy="45" r="3.5" fill="#1e3a8a"/><text x="82" y="38" font-size="14" font-weight="bold" fill="#1e3a8a">B</text>
+                                <circle cx="315" cy="45" r="3.5" fill="#1e3a8a"/><text x="320" y="42" font-size="14" font-weight="bold" fill="#1e3a8a">C</text>
+                                <circle cx="265" cy="175" r="3.5" fill="#1e3a8a"/><text x="270" y="184" font-size="14" font-weight="bold" fill="#1e3a8a">D</text>
+                            </svg>
+                            <p class="text-xs text-slate-500 text-center mt-1">Висота <span class="font-mono font-bold text-emerald-700">BE = hₐ</span>, діагоналі <span class="font-mono font-bold">AC</span> та <span class="font-mono font-bold">BD</span></p>
+                        </div>
+                    </div>
+
+                    <!-- Нижній рядок: 3 формули площі + властивість бісектриси -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-2 border-t border-slate-100">
+                        <!-- 3 формули площі -->
+                        <div class="lg:col-span-7 bg-gradient-to-br from-emerald-50 to-lime-50 p-4 rounded-xl border border-emerald-200">
+                            <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-800 mb-3">3 формули площі паралелограма:</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div class="bg-white p-3 rounded-xl border border-emerald-200 shadow-xs text-center">
+                                    <div class="text-[11px] font-semibold text-slate-500 mb-1">Через сторону та висоту</div>
+                                    <div class="font-mono text-base font-extrabold text-blue-950">S = a · hₐ</div>
+                                </div>
+                                <div class="bg-white p-3 rounded-xl border border-emerald-200 shadow-xs text-center">
+                                    <div class="text-[11px] font-semibold text-slate-500 mb-1">Через дві сторони і кут</div>
+                                    <div class="font-mono text-base font-extrabold text-blue-950">S = a · b · sin α</div>
+                                </div>
+                                <div class="bg-white p-3 rounded-xl border border-emerald-200 shadow-xs text-center">
+                                    <div class="text-[11px] font-semibold text-slate-500 mb-1">Через діагоналі і кут γ</div>
+                                    <div class="font-mono text-base font-extrabold text-blue-950">S = ½ d₁ · d₂ · sin γ</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Лайфхак НМТ: Бісектриса кута паралелограма -->
+                        <div class="lg:col-span-5 bg-amber-50/80 p-4 rounded-xl border border-amber-200 flex items-center gap-4">
+                            <svg viewBox="0 0 150 95" class="w-32 shrink-0 h-auto">
+                                <polygon points="15,80 40,15 140,15 115,80" fill="#fffbeb" stroke="#1e3a8a" stroke-width="2"/>
+                                <!-- Бісектриса AK -->
+                                <line x1="15" y1="80" x2="105" y2="15" stroke="#d97706" stroke-width="2.2"/>
+                                <!-- Рівні сторони AB = BK -->
+                                <line x1="23" y1="46" x2="32" y2="49" stroke="#dc2626" stroke-width="2"/>
+                                <line x1="72" y1="10" x2="72" y2="20" stroke="#dc2626" stroke-width="2"/>
+                                <!-- Дуги кутів -->
+                                <path d="M 32,80 A 17,17 0 0,0 28,70" fill="none" stroke="#d97706" stroke-width="1.5"/>
+                                <path d="M 28,70 A 17,17 0 0,0 21,64" fill="none" stroke="#d97706" stroke-width="1.5"/>
+                                <path d="M 88,15 A 17,17 0 0,0 92,25" fill="none" stroke="#d97706" stroke-width="1.5"/>
+                                <text x="6" y="88" font-size="11" font-weight="bold" fill="#1e3a8a">A</text>
+                                <text x="33" y="11" font-size="11" font-weight="bold" fill="#1e3a8a">B</text>
+                                <text x="103" y="11" font-size="11" font-weight="bold" fill="#d97706">K</text>
+                            </svg>
+                            <div>
+                                <div class="text-xs font-extrabold uppercase text-amber-800 mb-1">Важлива властивість для НМТ!</div>
+                                <p class="text-xs sm:text-sm text-slate-800 leading-snug">
+                                    Бісектриса кута паралелограма відтинає від нього <strong>рівнобедрений трикутник</strong> (<span class="font-mono font-bold text-amber-900">△ABK: AB = BK</span>).
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Картка 3: Прямокутник -->
+            <article class="theory-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden" data-topic="rectangle">
+                <div class="bg-gradient-to-r from-blue-900 to-blue-800 px-6 py-4 flex items-center justify-between">
+                    <h3 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-lime-400 text-blue-950 font-extrabold text-sm flex items-center justify-center">03</span>
+                        Прямокутник: властивості та ознаки
+                    </h3>
+                    <span class="text-xs font-semibold text-blue-200 hidden sm:inline">Окремий вид паралелограма</span>
+                </div>
+
+                <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="p-4 rounded-xl bg-blue-50/70 border-l-4 border-blue-900">
+                            <p class="text-sm sm:text-base text-slate-800">
+                                <strong class="text-blue-950">Прямокутником</strong> називається паралелограм, у якого всі кути прямі (<span class="font-mono font-semibold">∠A = ∠B = ∠C = ∠D = 90°</span>).
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                                <h4 class="text-sm font-extrabold text-blue-950 mb-2">Властивості прямокутника:</h4>
+                                <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5">
+                                    <li>1. Має всі властивості паралелограма.</li>
+                                    <li>2. <strong>Діагоналі прямокутника рівні:</strong> <span class="font-mono font-bold text-blue-900">AC = BD</span>.</li>
+                                    <li>3. Точкою перетину діагоналі діляться на 4 рівні відрізки: <span class="font-mono font-semibold">AO = OC = BO = OD</span>.</li>
+                                    <li>4. Навколо будь-якого прямокутника можна описати коло з центром у точці O і радіусом <span class="font-mono">R = d/2</span>.</li>
+                                    <li>5. Площа: <span class="font-mono font-bold text-emerald-700">S = a · b</span>, діагональ: <span class="font-mono font-bold">d = √(a² + b²)</span>.</li>
+                                </ul>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                                <h4 class="text-sm font-extrabold text-emerald-800 mb-2">Ознаки прямокутника:</h4>
+                                <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5">
+                                    <li>1. Якщо в паралелограмі один кут прямий — це прямокутник.</li>
+                                    <li>2. Якщо в паралелограмі всі кути рівні — це прямокутник.</li>
+                                    <li>3. Якщо в паралелограмі діагоналі рівні — це прямокутник.</li>
+                                    <li>4. Якщо в чотирикутнику три кути прямі — це прямокутник.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SVG прямокутника -->
+                    <div class="lg:col-span-5 bg-slate-50 rounded-xl border border-slate-200 p-4 flex flex-col items-center">
+                        <svg viewBox="0 0 360 200" class="w-full max-w-sm h-auto">
+                            <rect x="55" y="35" width="250" height="130" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2.5"/>
+                            <!-- Прямі кути -->
+                            <polyline points="55,50 70,50 70,35" fill="none" stroke="#059669" stroke-width="1.8"/>
+                            <polyline points="290,35 290,50 305,50" fill="none" stroke="#059669" stroke-width="1.8"/>
+                            <polyline points="55,150 70,150 70,165" fill="none" stroke="#059669" stroke-width="1.8"/>
+                            <polyline points="290,165 290,150 305,150" fill="none" stroke="#059669" stroke-width="1.8"/>
+                            <!-- Діагоналі -->
+                            <line x1="55" y1="165" x2="305" y2="35" stroke="#1e3a8a" stroke-width="1.8"/>
+                            <line x1="55" y1="35" x2="305" y2="165" stroke="#1e3a8a" stroke-width="1.8"/>
+                            <!-- Позначки рівності половин діагоналей -->
+                            <line x1="114" y1="129" x2="121" y2="139" stroke="#dc2626" stroke-width="2"/>
+                            <line x1="239" y1="64" x2="246" y2="74" stroke="#dc2626" stroke-width="2"/>
+                            <line x1="114" y1="71" x2="121" y2="61" stroke="#dc2626" stroke-width="2"/>
+                            <line x1="239" y1="136" x2="246" y2="126" stroke="#dc2626" stroke-width="2"/>
+                            
+                            <circle cx="180" cy="100" r="3.5" fill="#dc2626"/>
+                            <text x="175" y="88" font-size="13" font-weight="bold" fill="#dc2626">O</text>
+
+                            <text x="40" y="172" font-size="14" font-weight="bold" fill="#1e3a8a">A</text>
+                            <text x="40" y="34" font-size="14" font-weight="bold" fill="#1e3a8a">B</text>
+                            <text x="310" y="34" font-size="14" font-weight="bold" fill="#1e3a8a">C</text>
+                            <text x="310" y="172" font-size="14" font-weight="bold" fill="#1e3a8a">D</text>
+                            <text x="180" y="185" text-anchor="middle" font-size="12" font-weight="bold" fill="#334155">AC = BD; AO = BO = CO = DO</text>
+                        </svg>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Картка 4: Ромб -->
+            <article class="theory-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden" data-topic="rhombus">
+                <div class="bg-gradient-to-r from-blue-900 to-blue-800 px-6 py-4 flex items-center justify-between">
+                    <h3 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-lime-400 text-blue-950 font-extrabold text-sm flex items-center justify-center">04</span>
+                        Ромб: 7 властивостей, ознаки та вписане коло
+                    </h3>
+                    <span class="text-xs font-semibold text-blue-200 hidden sm:inline">Паралелограм із рівними сторонами</span>
+                </div>
+
+                <div class="p-6 space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                        <div class="lg:col-span-7 space-y-4">
+                            <div class="p-4 rounded-xl bg-blue-50/70 border-l-4 border-blue-900">
+                                <p class="text-sm sm:text-base text-slate-800">
+                                    <strong class="text-blue-950">Ромбом</strong> називається паралелограм, у якого всі сторони рівні (<span class="font-mono font-semibold">AB = BC = CD = AD = a</span>).
+                                </p>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                                    <h4 class="text-sm font-extrabold text-blue-950 mb-2">7 властивостей ромба:</h4>
+                                    <ol class="text-xs sm:text-sm text-slate-700 space-y-1 list-decimal list-inside">
+                                        <li>Усі сторони рівні (<span class="font-mono font-semibold">P = 4a</span>).</li>
+                                        <li>Протилежні кути рівні (<span class="font-mono">∠A = ∠C, ∠B = ∠D</span>).</li>
+                                        <li>Діагоналі точкою перетину діляться навпіл.</li>
+                                        <li>Сума сусідніх кутів дорівнює <span class="font-mono">180°</span>.</li>
+                                        <li><strong>Діагоналі взаємно перпендикулярні:</strong> <span class="font-mono font-bold text-emerald-700">AC ⊥ BD</span>.</li>
+                                        <li><strong>Діагоналі є бісектрисами його кутів.</strong></li>
+                                        <li>Діагоналі ділять ромб на 4 рівні прямокутні трикутники.</li>
+                                    </ol>
+                                </div>
+
+                                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                                    <div>
+                                        <h4 class="text-sm font-extrabold text-emerald-800 mb-1.5">Ознаки ромба:</h4>
+                                        <ul class="text-xs sm:text-sm text-slate-700 space-y-1">
+                                            <li>• У паралелограмі діагоналі перпендикулярні (<span class="font-mono">AC ⊥ BD</span>).</li>
+                                            <li>• У паралелограмі діагональ є бісектрисою кута.</li>
+                                            <li>• У паралелограмі дві суміжні сторони рівні.</li>
+                                            <li>• У паралелограмі всі висоти рівні.</li>
+                                        </ul>
+                                    </div>
+                                    <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200">
+                                        <div class="text-xs font-bold text-emerald-900">Формули площі та вписаного кола:</div>
+                                        <div class="font-mono text-xs sm:text-sm font-bold text-blue-950 mt-1">
+                                            S = ½ d₁ · d₂ = a · h = a² · sin α
+                                        </div>
+                                        <div class="font-mono text-xs font-semibold text-emerald-800 mt-0.5">
+                                            r = h / 2 (радіус вписаного кола)
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SVG креслення ромба та зв'язку середин сторін -->
+                        <div class="lg:col-span-5 bg-slate-50 rounded-xl border border-slate-200 p-4 flex flex-col items-center">
+                            <svg viewBox="0 0 360 210" class="w-full max-w-sm h-auto">
+                                <!-- Ромб ABCD -->
+                                <g transform="translate(5, 5)">
+                                    <polygon points="20,100 105,25 190,100 105,175" fill="#ecfdf5" stroke="#059669" stroke-width="2.5" stroke-linejoin="round"/>
+                                    <!-- Діагоналі -->
+                                    <line x1="20" y1="100" x2="190" y2="100" stroke="#1e3a8a" stroke-width="1.6"/>
+                                    <line x1="105" y1="25" x2="105" y2="175" stroke="#1e3a8a" stroke-width="1.6"/>
+                                    <!-- Прямий кут у центрі -->
+                                    <polyline points="105,88 117,88 117,100" fill="none" stroke="#dc2626" stroke-width="1.8"/>
+                                    <!-- Дуги бісектриси -->
+                                    <path d="M 38,100 A 18,18 0 0,0 33,88" fill="none" stroke="#d97706" stroke-width="1.8"/>
+                                    <path d="M 33,112 A 18,18 0 0,0 38,100" fill="none" stroke="#d97706" stroke-width="1.8"/>
+                                    
+                                    <text x="6" y="104" font-size="13" font-weight="bold" fill="#065f46">A</text>
+                                    <text x="100" y="18" font-size="13" font-weight="bold" fill="#065f46">B</text>
+                                    <text x="195" y="104" font-size="13" font-weight="bold" fill="#065f46">C</text>
+                                    <text x="100" y="191" font-size="13" font-weight="bold" fill="#065f46">D</text>
+                                    <text x="92" y="114" font-size="12" font-weight="bold" fill="#dc2626">O</text>
+                                </g>
+
+                                <!-- Середини сторін прямокутника -> Ромб (теорема Варіньона зі слайду 13) -->
+                                <g transform="translate(215, 30)">
+                                    <rect x="0" y="0" width="130" height="85" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
+                                    <polygon points="65,0 130,42.5 65,85 0,42.5" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>
+                                    <circle cx="65" cy="0" r="3" fill="#ca8a04"/>
+                                    <circle cx="130" cy="42.5" r="3" fill="#ca8a04"/>
+                                    <circle cx="65" cy="85" r="3" fill="#ca8a04"/>
+                                    <circle cx="0" cy="42.5" r="3" fill="#ca8a04"/>
+                                    <text x="65" y="105" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">Середини сторін</text>
+                                    <text x="65" y="119" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">прямокутника = Ромб</text>
+                                    <text x="65" y="135" text-anchor="middle" font-size="10" fill="#64748b">(і навпаки: ромба =</text>
+                                    <text x="65" y="147" text-anchor="middle" font-size="10" fill="#64748b">прямокутник)</text>
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- РОЗДІЛ 2: ІНТЕРАКТИВНА ЛАБОРАТОРІЯ (SVG-СИМУЛЯТОР)                    -->
+        <!-- ===================================================================== -->
+        <section id="section-lab" class="tab-panel hidden space-y-6">
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+                    <div>
+                        <span class="px-2.5 py-1 rounded-full bg-lime-100 text-lime-800 text-xs font-bold">Інтерактивне дослідження</span>
+                        <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Геометрична лабораторія на клітинках</h2>
+                        <p class="text-sm text-slate-600">Змінюйте сторони та кути, спостерігайте за перебудовою фігури й покроковим обчисленням усіх параметрів.</p>
+                    </div>
+
+                    <!-- Перемикач режимів лабораторії -->
+                    <div class="flex flex-wrap gap-2 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
+                        <button onclick="setLabMode('parallelogram')" id="lab-btn-parallelogram" class="lab-mode-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-blue-900 text-white shadow-sm transition">Паралелограм</button>
+                        <button onclick="setLabMode('rectangle')" id="lab-btn-rectangle" class="lab-mode-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-700 hover:bg-white transition">Прямокутник</button>
+                        <button onclick="setLabMode('rhombus')" id="lab-btn-rhombus" class="lab-mode-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-700 hover:bg-white transition">Ромб</button>
+                        <button onclick="setLabMode('existence')" id="lab-btn-existence" class="lab-mode-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-700 hover:bg-white transition">Перевірка існування</button>
+                    </div>
+                </div>
+
+                <!-- Режим 1: Симулятор Паралелограма / Прямокутника / Ромба -->
+                <div id="lab-shapes-view" class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-6">
+                    <!-- Ліва колонка: Повзунки та налаштування -->
+                    <div class="lg:col-span-4 space-y-5 bg-slate-50 p-5 rounded-2xl border border-slate-200">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-slate-900 text-base" id="lab-controls-title">Параметри паралелограма</h3>
+                            <button onclick="resetLabValues()" class="text-xs font-semibold text-blue-800 hover:underline">Скинути</button>
+                        </div>
+
+                        <!-- Повзунок сторони a -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-sm">
+                                <label for="slider-a" class="font-semibold text-slate-700">Основа <span class="font-mono text-blue-900 font-bold">a (AD)</span>:</label>
+                                <span id="val-a" class="font-mono font-bold text-blue-900 bg-white px-2 py-0.5 rounded border border-slate-200">8 см</span>
+                            </div>
+                            <input type="range" id="slider-a" min="3" max="12" step="1" value="8" class="w-full" oninput="updateLab()">
+                        </div>
+
+                        <!-- Повзунок сторони b -->
+                        <div id="control-group-b" class="space-y-1.5">
+                            <div class="flex justify-between text-sm">
+                                <label for="slider-b" class="font-semibold text-slate-700">Бічна сторона <span class="font-mono text-blue-900 font-bold">b (AB)</span>:</label>
+                                <span id="val-b" class="font-mono font-bold text-blue-900 bg-white px-2 py-0.5 rounded border border-slate-200">5 см</span>
+                            </div>
+                            <input type="range" id="slider-b" min="3" max="10" step="1" value="5" class="w-full" oninput="updateLab()">
+                        </div>
+
+                        <!-- Повзунок кута alpha -->
+                        <div id="control-group-alpha" class="space-y-1.5">
+                            <div class="flex justify-between text-sm">
+                                <label for="slider-alpha" class="font-semibold text-slate-700">Гострий кут <span class="font-mono text-amber-700 font-bold">α (∠A)</span>:</label>
+                                <span id="val-alpha" class="font-mono font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">60°</span>
+                            </div>
+                            <input type="range" id="slider-alpha" min="25" max="90" step="5" value="60" class="w-full" oninput="updateLab()">
+                        </div>
+
+                        <!-- Відображення додаткових елементів на кресленні -->
+                        <div class="pt-3 border-t border-slate-200 space-y-2">
+                            <div class="text-xs font-bold uppercase text-slate-500">Відобразити на кресленні:</div>
+                            <label class="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
+                                <input type="checkbox" id="chk-height" checked onchange="updateLab()" class="w-4 h-4 rounded text-blue-900 focus:ring-blue-800">
+                                <span>Висота <span class="font-mono text-emerald-700 font-semibold">hₐ (BE)</span></span>
+                            </label>
+                            <label class="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
+                                <input type="checkbox" id="chk-diagonals" checked onchange="updateLab()" class="w-4 h-4 rounded text-blue-900 focus:ring-blue-800">
+                                <span>Діагоналі <span class="font-mono text-purple-700 font-semibold">d₁, d₂</span> та кут <span class="font-mono font-semibold">γ</span></span>
+                            </label>
+                            <label id="chk-incircle-wrap" class="hidden flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
+                                <input type="checkbox" id="chk-incircle" checked onchange="updateLab()" class="w-4 h-4 rounded text-blue-900 focus:ring-blue-800">
+                                <span>Вписане коло (<span class="font-mono text-rose-600 font-semibold">r = h/2</span>)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Центральна колонка: Полотно SVG на міліметровій/зошитовій сітці -->
+                    <div class="lg:col-span-5 flex flex-col">
+                        <div class="bg-white rounded-2xl border-2 border-slate-200 shadow-inner overflow-hidden flex-1 flex flex-col justify-between">
+                            <div class="px-4 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs text-slate-500">
+                                <span>Масштаб: 1 клітинка = 1 см</span>
+                                <span id="lab-shape-badge" class="font-bold text-blue-900">ABCD — Паралелограм</span>
+                            </div>
+                            <div class="p-2 flex items-center justify-center flex-1">
+                                <svg id="lab-svg" viewBox="0 0 460 320" class="w-full h-auto max-h-[340px]">
+                                    <defs>
+                                        <pattern id="notebookGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+                                            <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+                                        </pattern>
+                                    </defs>
+                                    <rect width="460" height="320" fill="url(#notebookGrid)" />
+                                    <g id="lab-dynamic-layer"></g>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Права колонка: Живі формули та обчислення -->
+                    <div class="lg:col-span-3 space-y-3">
+                        <div class="p-4 rounded-2xl bg-blue-950 text-white shadow-md">
+                            <div class="text-xs uppercase tracking-wider text-blue-300 font-bold">Основні величини</div>
+                            <div class="mt-3 space-y-2 text-sm">
+                                <div class="flex justify-between items-center border-b border-blue-800 pb-1.5">
+                                    <span class="text-blue-200">Периметр (P):</span>
+                                    <span id="res-perimeter" class="font-mono font-bold text-lime-400 text-base">26 см</span>
+                                </div>
+                                <div class="flex justify-between items-center border-b border-blue-800 pb-1.5">
+                                    <span class="text-blue-200">Висота (hₐ):</span>
+                                    <span id="res-height" class="font-mono font-bold text-emerald-300">4.33 см</span>
+                                </div>
+                                <div class="flex justify-between items-center border-b border-blue-800 pb-1.5">
+                                    <span class="text-blue-200">Тупий кут (β):</span>
+                                    <span id="res-beta" class="font-mono font-bold text-amber-300">120°</span>
+                                </div>
+                                <div class="flex justify-between items-center border-b border-blue-800 pb-1.5">
+                                    <span class="text-blue-200">Діагональ d₁ (AC):</span>
+                                    <span id="res-d1" class="font-mono font-bold text-white">11.36 см</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-blue-200">Діагональ d₂ (BD):</span>
+                                    <span id="res-d2" class="font-mono font-bold text-white">7.00 см</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Картка покрокового розрахунку площі -->
+                        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold uppercase text-emerald-900">Площа фігури (S)</span>
+                                <span id="res-area-main" class="font-mono text-lg font-extrabold text-emerald-700">34.64 см²</span>
+                            </div>
+                            <div id="res-area-formulas" class="space-y-2 text-xs text-slate-700 font-mono bg-white p-3 rounded-xl border border-emerald-200">
+                                <!-- Заповнюється динамічно через JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Режим 2: Перевірка існування чотирикутника (зі слайду 3) -->
+                <div id="lab-existence-view" class="hidden pt-6 space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                        <!-- Повзунки 4 сторін -->
+                        <div class="lg:col-span-5 bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
+                            <h3 class="font-bold text-slate-900">Задайте довжини чотирьох відрізків:</h3>
+                            
+                            <div class="space-y-3">
+                                <div>
+                                    <div class="flex justify-between text-xs font-bold mb-1">
+                                        <span>Відрізок a:</span>
+                                        <span id="ex-val-a" class="font-mono text-blue-900">5 см</span>
+                                    </div>
+                                    <input type="range" id="ex-a" min="1" max="15" value="5" class="w-full" oninput="updateExistenceLab()">
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs font-bold mb-1">
+                                        <span>Відрізок b:</span>
+                                        <span id="ex-val-b" class="font-mono text-blue-900">6 см</span>
+                                    </div>
+                                    <input type="range" id="ex-b" min="1" max="15" value="6" class="w-full" oninput="updateExistenceLab()">
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs font-bold mb-1">
+                                        <span>Відрізок c:</span>
+                                        <span id="ex-val-c" class="font-mono text-blue-900">7 см</span>
+                                    </div>
+                                    <input type="range" id="ex-c" min="1" max="15" value="7" class="w-full" oninput="updateExistenceLab()">
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs font-bold mb-1">
+                                        <span>Відрізок d:</span>
+                                        <span id="ex-val-d" class="font-mono text-blue-900">10 см</span>
+                                    </div>
+                                    <input type="range" id="ex-d" min="1" max="15" value="10" class="w-full" oninput="updateExistenceLab()">
+                                </div>
+                            </div>
+
+                            <!-- Готові приклади з презентації (Слайд 3) -->
+                            <div class="pt-3 border-t border-slate-200">
+                                <div class="text-xs font-bold text-slate-500 mb-2">Швидкі приклади з підручника:</div>
+                                <div class="flex flex-wrap gap-2">
+                                    <button onclick="setExistencePreset(2,3,4,10)" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-blue-600 text-xs font-mono font-semibold">1) 2, 3, 4, 10 см</button>
+                                    <button onclick="setExistencePreset(5,6,7,10)" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-blue-600 text-xs font-mono font-semibold">2) 5, 6, 7, 10 см</button>
+                                    <button onclick="setExistencePreset(3,4,5,12)" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-blue-600 text-xs font-mono font-semibold">3) 3, 4, 5, 12 см</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Візуалізація порівняння відрізків та результат -->
+                        <div class="lg:col-span-7 space-y-4">
+                            <div id="ex-result-card" class="p-6 rounded-2xl border-2 transition-all">
+                                <!-- Заповнюється через JS -->
+                            </div>
+
+                            <!-- SVG графічне порівняння довжин -->
+                            <div class="bg-white p-5 rounded-2xl border border-slate-200">
+                                <div class="text-xs font-bold uppercase text-slate-500 mb-3">Візуальне порівняння найбільшої сторони та суми трьох інших:</div>
+                                <svg id="ex-svg" viewBox="0 0 500 130" class="w-full h-auto"></svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- РОЗДІЛ 3: ПРАКТИЧНИЙ ТРЕНАЖЕР (ТЕСТИ ФОРМАТУ НМТ)                     -->
+        <!-- ===================================================================== -->
+        <section id="section-quiz" class="tab-panel hidden space-y-6">
+            <!-- Верхня панель прогресу тренажера -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-3">
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-900 text-xs font-bold">Практикум за завданнями НМТ</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Тренажер із розв'язання задач</h2>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="text-right">
+                            <div class="text-xs text-slate-500 font-medium">Правильних відповідей</div>
+                            <div class="text-lg font-extrabold text-emerald-700 font-mono" id="quiz-score-text">0 з 16</div>
+                        </div>
+                        <button onclick="resetQuiz()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                            Почати заново
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Прогрес-бар -->
+                <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                    <div id="quiz-progress-bar" class="bg-gradient-to-r from-blue-800 to-lime-500 h-full transition-all duration-300" style="width: 6.25%"></div>
+                </div>
+
+                <!-- Навігаційна сітка номерів завдань -->
+                <div id="quiz-dots" class="flex flex-wrap gap-1.5 mt-4">
+                    <!-- Кнопки 1..16 генеруються через JS -->
+                </div>
+            </div>
+
+            <!-- Картка поточного завдання -->
+            <div id="quiz-card-container" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <!-- Контент завдання рендериться динамічно -->
+            </div>
+
+            <!-- Підсумковий екран (показується після натискання "Завершити тест") -->
+            <div id="quiz-summary-modal" class="hidden bg-white rounded-2xl border-2 border-emerald-500 p-6 sm:p-8 text-center space-y-4 shadow-lg">
+                <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-700 mx-auto flex items-center justify-center">
+                    <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                </div>
+                <h3 class="text-2xl font-extrabold text-slate-900">Тренування завершено!</h3>
+                <p id="quiz-summary-text" class="text-slate-600 max-w-md mx-auto"></p>
+                <div class="pt-2 flex justify-center gap-3">
+                    <button onclick="closeSummaryAndReview()" class="px-5 py-2.5 rounded-xl bg-blue-900 text-white text-sm font-bold hover:bg-blue-800 transition">Переглянути розв'язки</button>
+                    <button onclick="resetQuiz()" class="px-5 py-2.5 rounded-xl bg-lime-500 text-blue-950 text-sm font-bold hover:bg-lime-400 transition">Пройти ще раз</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Підвал -->
+    <footer class="bg-white/90 border-t border-slate-200 py-4 mt-8 relative z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+            <span>Інтерактивний навчальний посібник з геометрії: «Чотирикутники» (8 клас / підготовка до НМТ)</span>
+            <span class="font-medium text-slate-600">Матеріали Optima Academy</span>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT ЛОГІКА ДОДАТКА                                             -->
+    <!-- ===================================================================== -->
+    <script>
+        // =========================================================================
+        // 1. НАВІГАЦІЯ ТА ФІЛЬТРАЦІЯ ТЕОРІЇ
+        // =========================================================================
+        function switchMainTab(tabId) {
+            // Приховуємо всі секції
+            document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+            document.getElementById('section-' + tabId).classList.remove('hidden');
+
+            // Оновлюємо активний стан кнопок навігації
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-900', 'text-white', 'shadow-sm');
+                btn.classList.add('text-slate-600', 'hover:text-blue-900');
+            });
+            const activeBtn = document.getElementById('nav-' + tabId);
+            activeBtn.classList.add('bg-blue-900', 'text-white', 'shadow-sm');
+            activeBtn.classList.remove('text-slate-600', 'hover:text-blue-900');
+
+            if (tabId === 'lab') {
+                updateLab();
+                updateExistenceLab();
+            }
+        }
+
+        function filterTheory(topic) {
+            document.querySelectorAll('.theory-filter-btn').forEach(btn => {
+                if (btn.dataset.filter === topic) {
+                    btn.classList.remove('bg-slate-100', 'text-slate-700', 'hover:bg-slate-200');
+                    btn.classList.add('bg-emerald-600', 'text-white', 'shadow-sm');
+                } else {
+                    btn.classList.add('bg-slate-100', 'text-slate-700', 'hover:bg-slate-200');
+                    btn.classList.remove('bg-emerald-600', 'text-white', 'shadow-sm');
+                }
+            });
+
+            document.querySelectorAll('.theory-card').forEach(card => {
+                if (topic === 'all' || card.dataset.topic === topic) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        }
+
+        // =========================================================================
+        // 2. ІНТЕРАКТИВНА SVG-ЛАБОРАТОРІЯ
+        // =========================================================================
+        let currentLabMode = 'parallelogram';
+
+        function setLabMode(mode) {
+            currentLabMode = mode;
+
+            // Стилізація кнопок вибору режиму
+            document.querySelectorAll('.lab-mode-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-900', 'text-white', 'shadow-sm');
+                btn.classList.add('text-slate-700', 'hover:bg-white');
+            });
+            const activeBtn = document.getElementById('lab-btn-' + mode);
+            activeBtn.classList.add('bg-blue-900', 'text-white', 'shadow-sm');
+            activeBtn.classList.remove('text-slate-700', 'hover:bg-white');
+
+            const shapesView = document.getElementById('lab-shapes-view');
+            const exView = document.getElementById('lab-existence-view');
+
+            if (mode === 'existence') {
+                shapesView.classList.add('hidden');
+                exView.classList.remove('hidden');
+                updateExistenceLab();
+                return;
+            } else {
+                shapesView.classList.remove('hidden');
+                exView.classList.add('hidden');
+            }
+
+            const groupB = document.getElementById('control-group-b');
+            const groupAlpha = document.getElementById('control-group-alpha');
+            const incircleWrap = document.getElementById('chk-incircle-wrap');
+            const titleEl = document.getElementById('lab-controls-title');
+            const badgeEl = document.getElementById('lab-shape-badge');
+
+            if (mode === 'parallelogram') {
+                titleEl.textContent = 'Параметри паралелограма';
+                badgeEl.textContent = 'ABCD — Паралелограм';
+                groupB.classList.remove('hidden');
+                groupAlpha.classList.remove('hidden');
+                incircleWrap.classList.add('hidden');
+                document.getElementById('slider-alpha').max = 85;
+                if (parseInt(document.getElementById('slider-alpha').value) === 90) {
+                    document.getElementById('slider-alpha').value = 60;
+                }
+            } else if (mode === 'rectangle') {
+                titleEl.textContent = 'Параметри прямокутника';
+                badgeEl.textContent = 'ABCD — Прямокутник (α = 90°)';
+                groupB.classList.remove('hidden');
+                groupAlpha.classList.add('hidden');
+                incircleWrap.classList.add('hidden');
+            } else if (mode === 'rhombus') {
+                titleEl.textContent = 'Параметри ромба';
+                badgeEl.textContent = 'ABCD — Ромб (a = b)';
+                groupB.classList.add('hidden');
+                groupAlpha.classList.remove('hidden');
+                incircleWrap.classList.remove('hidden');
+                document.getElementById('slider-alpha').max = 90;
+            }
+
+            updateLab();
+        }
+
+        function resetLabValues() {
+            document.getElementById('slider-a').value = 8;
+            document.getElementById('slider-b').value = 5;
+            document.getElementById('slider-alpha').value = 60;
+            updateLab();
+        }
+
+        function updateLab() {
+            if (currentLabMode === 'existence') return;
+
+            const a = parseFloat(document.getElementById('slider-a').value);
+            let b = parseFloat(document.getElementById('slider-b').value);
+            let alphaDeg = parseFloat(document.getElementById('slider-alpha').value);
+
+            if (currentLabMode === 'rectangle') {
+                alphaDeg = 90;
+            } else if (currentLabMode === 'rhombus') {
+                b = a;
+            }
+
+            document.getElementById('val-a').textContent = `${a} см`;
+            document.getElementById('val-b').textContent = `${b} см`;
+            document.getElementById('val-alpha').textContent = `${alphaDeg}°`;
+
+            const alphaRad = (alphaDeg * Math.PI) / 180;
+            const betaDeg = 180 - alphaDeg;
+            const h = b * Math.sin(alphaRad);
+            const P = 2 * (a + b);
+            const S = a * h;
+
+            // Обчислення діагоналей за теоремою косинусів:
+            // d1 (AC) лежить навпроти тупого кута beta: d1^2 = a^2 + b^2 + 2ab*cos(alpha)
+            // d2 (BD) лежить навпроти гострого кута alpha: d2^2 = a^2 + b^2 - 2ab*cos(alpha)
+            const d1 = Math.sqrt(a * a + b * b + 2 * a * b * Math.cos(alphaRad));
+            const d2 = Math.sqrt(a * a + b * b - 2 * a * b * Math.cos(alphaRad));
+
+            // Кут gamma між діагоналями: S = 0.5 * d1 * d2 * sin(gamma) => sin(gamma) = 2S / (d1 * d2)
+            let sinGamma = (2 * S) / (d1 * d2);
+            if (sinGamma > 1) sinGamma = 1;
+            const gammaDeg = (Math.asin(sinGamma) * 180) / Math.PI;
+
+            // Оновлення текстових результатів
+            document.getElementById('res-perimeter').textContent = `${P} см`;
+            document.getElementById('res-height').textContent = `${h.toFixed(2)} см`;
+            document.getElementById('res-beta').textContent = `${betaDeg}°`;
+            document.getElementById('res-d1').textContent = `${d1.toFixed(2)} см`;
+            document.getElementById('res-d2').textContent = `${d2.toFixed(2)} см`;
+            document.getElementById('res-area-main').textContent = `${S.toFixed(2)} см²`;
+
+            // Формули площі з підстановкою
+            const formulasContainer = document.getElementById('res-area-formulas');
+            if (currentLabMode === 'rectangle') {
+                formulasContainer.innerHTML = `
+                    <div>1) <span class="text-blue-900 font-bold">S = a · b</span> = ${a} · ${b} = <strong>${S.toFixed(2)}</strong></div>
+                    <div>2) <span class="text-emerald-700 font-bold">S = ½ d² sin γ</span> = 0.5 · ${d1.toFixed(1)}² · sin(${gammaDeg.toFixed(1)}°) ≈ <strong>${S.toFixed(2)}</strong></div>
+                `;
+            } else if (currentLabMode === 'rhombus') {
+                const r = h / 2;
+                formulasContainer.innerHTML = `
+                    <div>1) <span class="text-blue-900 font-bold">S = a · h</span> = ${a} · ${h.toFixed(2)} = <strong>${S.toFixed(2)}</strong></div>
+                    <div>2) <span class="text-amber-700 font-bold">S = a² sin α</span> = ${a}² · sin(${alphaDeg}°) = <strong>${S.toFixed(2)}</strong></div>
+                    <div>3) <span class="text-purple-700 font-bold">S = ½ d₁·d₂</span> = 0.5 · ${d1.toFixed(2)} · ${d2.toFixed(2)} = <strong>${S.toFixed(2)}</strong></div>
+                    <div class="pt-1 border-t border-slate-100 text-rose-700">Радіус впис. кола: <strong>r = h/2 = ${r.toFixed(2)} см</strong></div>
+                `;
+            } else {
+                formulasContainer.innerHTML = `
+                    <div>1) <span class="text-blue-900 font-bold">S = a · hₐ</span> = ${a} · ${h.toFixed(2)} = <strong>${S.toFixed(2)}</strong></div>
+                    <div>2) <span class="text-amber-700 font-bold">S = a·b·sin α</span> = ${a}·${b}·sin(${alphaDeg}°) = <strong>${S.toFixed(2)}</strong></div>
+                    <div>3) <span class="text-purple-700 font-bold">S = ½ d₁d₂ sin γ</span> = 0.5·${d1.toFixed(1)}·${d2.toFixed(1)}·sin(${gammaDeg.toFixed(1)}°) ≈ <strong>${S.toFixed(2)}</strong></div>
+                `;
+            }
+
+            // Побудова SVG-креслення у масштабі сітки (24px = 1 см)
+            const scale = 24;
+            const totalW = (a + b * Math.cos(alphaRad)) * scale;
+            const totalH = h * scale;
+            const startX = Math.max(48, (460 - totalW) / 2);
+            const startY = Math.min(276, (320 + totalH) / 2);
+
+            const Ax = startX;
+            const Ay = startY;
+            const Dx = Ax + a * scale;
+            const Dy = Ay;
+            const Bx = Ax + b * Math.cos(alphaRad) * scale;
+            const By = Ay - h * scale;
+            const Cx = Bx + a * scale;
+            const Cy = By;
+
+            const showHeight = document.getElementById('chk-height').checked;
+            const showDiagonals = document.getElementById('chk-diagonals').checked;
+            const showIncircle = currentLabMode === 'rhombus' && document.getElementById('chk-incircle').checked;
+
+            let svgContent = `
+                <!-- Основна фігура -->
+                <polygon points="${Ax},${Ay} ${Bx},${By} ${Cx},${Cy} ${Dx},${Dy}" 
+                         fill="rgba(30, 58, 138, 0.08)" stroke="#1e3a8a" stroke-width="2.6" stroke-linejoin="round"/>
+            `;
+
+            // Вписане коло для ромба
+            if (showIncircle) {
+                const Ox = (Ax + Cx) / 2;
+                const Oy = (Ay + Cy) / 2;
+                const rPx = (h / 2) * scale;
+                svgContent += `
+                    <circle cx="${Ox}" cy="${Oy}" r="${rPx}" fill="rgba(225, 29, 72, 0.08)" stroke="#e11d48" stroke-width="2" stroke-dasharray="4 2"/>
+                    <line x1="${Ox}" y1="${Oy}" x2="${Ox}" y2="${Oy + rPx}" stroke="#e11d48" stroke-width="1.8"/>
+                    <text x="${Ox + 5}" y="${Oy + rPx/2 + 4}" font-size="11" font-weight="bold" fill="#e11d48">r</text>
+                `;
+            }
+
+            // Висота BE
+            if (showHeight && alphaDeg < 90) {
+                svgContent += `
+                    <line x1="${Bx}" y1="${By}" x2="${Bx}" y2="${Ay}" stroke="#059669" stroke-width="2.2"/>
+                    <polyline points="${Bx},${Ay - 10} ${Bx + 10},${Ay - 10} ${Bx + 10},${Ay}" fill="none" stroke="#059669" stroke-width="1.6"/>
+                    <text x="${Bx + 5}" y="${(By + Ay)/2}" font-size="12" font-weight="bold" fill="#059669">h=${h.toFixed(1)}</text>
+                    <text x="${Bx - 4}" y="${Ay + 15}" font-size="12" font-weight="bold" fill="#059669">E</text>
+                `;
+            }
+
+            // Діагоналі та точка O
+            if (showDiagonals) {
+                const Ox = (Ax + Cx) / 2;
+                const Oy = (Ay + Cy) / 2;
+                svgContent += `
+                    <line x1="${Ax}" y1="${Ay}" x2="${Cx}" y2="${Cy}" stroke="#7e22ce" stroke-width="1.7" stroke-dasharray="5 3"/>
+                    <line x1="${Bx}" y1="${By}" x2="${Dx}" y2="${Dy}" stroke="#7e22ce" stroke-width="1.7" stroke-dasharray="5 3"/>
+                    <circle cx="${Ox}" cy="${Oy}" r="3.5" fill="#7e22ce"/>
+                    <text x="${Ox - 4}" y="${Oy - 8}" font-size="12" font-weight="bold" fill="#7e22ce">O</text>
+                `;
+                if (currentLabMode === 'rhombus') {
+                    svgContent += `<text x="${Ox + 8}" y="${Oy - 6}" font-size="10" font-weight="bold" fill="#059669">90°</text>`;
+                } else {
+                    svgContent += `<text x="${Ox + 10}" y="${Oy + 4}" font-size="10" font-weight="bold" fill="#7e22ce">γ≈${gammaDeg.toFixed(0)}°</text>`;
+                }
+            }
+
+            // Дуга кута alpha
+            const arcR = 22;
+            const arcEndX = Ax + arcR * Math.cos(alphaRad);
+            const arcEndY = Ay - arcR * Math.sin(alphaRad);
+            if (alphaDeg === 90) {
+                svgContent += `<polyline points="${Ax},${Ay - 14} ${Ax + 14},${Ay - 14} ${Ax + 14},${Ay}" fill="none" stroke="#d97706" stroke-width="2"/>`;
+            } else {
+                svgContent += `
+                    <path d="M ${Ax + arcR},${Ay} A ${arcR},${arcR} 0 0,0 ${arcEndX},${arcEndY}" fill="none" stroke="#d97706" stroke-width="2"/>
+                    <text x="${Ax + 25}" y="${Ay - 7}" font-size="11" font-weight="bold" fill="#b45309">${alphaDeg}°</text>
+                `;
+            }
+
+            // Підписи сторін і вершин
+            svgContent += `
+                <text x="${(Ax + Dx)/2}" y="${Ay + 18}" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e3a8a">a = ${a} см</text>
+                <text x="${(Ax + Bx)/2 - 14}" y="${(Ay + By)/2}" text-anchor="end" font-size="12" font-weight="bold" fill="#1e3a8a">b = ${b} см</text>
+                
+                <circle cx="${Ax}" cy="${Ay}" r="4" fill="#1e3a8a"/><text x="${Ax - 15}" y="${Ay + 5}" font-size="14" font-weight="bold" fill="#1e3a8a">A</text>
+                <circle cx="${Bx}" cy="${By}" r="4" fill="#1e3a8a"/><text x="${Bx - 12}" y="${By - 8}" font-size="14" font-weight="bold" fill="#1e3a8a">B</text>
+                <circle cx="${Cx}" cy="${Cy}" r="4" fill="#1e3a8a"/><text x="${Cx + 6}" y="${Cy - 8}" font-size="14" font-weight="bold" fill="#1e3a8a">C</text>
+                <circle cx="${Dx}" cy="${Dy}" r="4" fill="#1e3a8a"/><text x="${Dx + 7}" y="${Dy + 5}" font-size="14" font-weight="bold" fill="#1e3a8a">D</text>
+            `;
+
+            document.getElementById('lab-dynamic-layer').innerHTML = svgContent;
+        }
+
+        // Логіка симулятора "Перевірка існування чотирикутника"
+        function setExistencePreset(a, b, c, d) {
+            document.getElementById('ex-a').value = a;
+            document.getElementById('ex-b').value = b;
+            document.getElementById('ex-c').value = c;
+            document.getElementById('ex-d').value = d;
+            updateExistenceLab();
+        }
+
+        function updateExistenceLab() {
+            const a = parseInt(document.getElementById('ex-a').value);
+            const b = parseInt(document.getElementById('ex-b').value);
+            const c = parseInt(document.getElementById('ex-c').value);
+            const d = parseInt(document.getElementById('ex-d').value);
+
+            document.getElementById('ex-val-a').textContent = `${a} см`;
+            document.getElementById('ex-val-b').textContent = `${b} см`;
+            document.getElementById('ex-val-c').textContent = `${c} см`;
+            document.getElementById('ex-val-d').textContent = `${d} см`;
+
+            const sides = [a, b, c, d];
+            const maxSide = Math.max(...sides);
+            const totalSum = a + b + c + d;
+            const sumOthers = totalSum - maxSide;
+            const exists = maxSide < sumOthers;
+
+            // Знаходимо три інші сторони для відображення
+            const sorted = [...sides].sort((x, y) => x - y);
+            const othersArr = sorted.slice(0, 3);
+
+            const card = document.getElementById('ex-result-card');
+            if (exists) {
+                card.className = 'p-6 rounded-2xl border-2 border-emerald-500 bg-emerald-50/80 transition-all';
+                card.innerHTML = `
+                    <div class="flex items-center gap-3 mb-2">
+                        <span class="w-8 h-8 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center">✓</span>
+                        <h4 class="text-lg font-extrabold text-emerald-950">Чотирикутник ІСНУЄ!</h4>
+                    </div>
+                    <p class="text-sm text-emerald-900">
+                        Найбільша сторона дорівнює <strong class="font-mono">${maxSide} см</strong>, а сума трьох інших сторін: 
+                        <strong class="font-mono">${othersArr.join(' + ')} = ${sumOthers} см</strong>.
+                    </p>
+                    <div class="mt-3 inline-block px-3 py-1.5 rounded-lg bg-white border border-emerald-300 font-mono text-sm font-bold text-emerald-800">
+                        Умова виконується: ${maxSide} см &lt; ${sumOthers} см
+                    </div>
+                `;
+            } else {
+                const sign = maxSide === sumOthers ? '=' : '>';
+                const note = maxSide === sumOthers ? 'Відрізки виродяться в одну пряму лінію!' : 'Ламана не зможе замкнутися!';
+                card.className = 'p-6 rounded-2xl border-2 border-rose-500 bg-rose-50/80 transition-all';
+                card.innerHTML = `
+                    <div class="flex items-center gap-3 mb-2">
+                        <span class="w-8 h-8 rounded-full bg-rose-600 text-white font-bold flex items-center justify-center">✕</span>
+                        <h4 class="text-lg font-extrabold text-rose-950">Чотирикутник НЕ ІСНУЄ!</h4>
+                    </div>
+                    <p class="text-sm text-rose-900">
+                        Найбільша сторона дорівнює <strong class="font-mono">${maxSide} см</strong>, а сума трьох інших сторін: 
+                        <strong class="font-mono">${othersArr.join(' + ')} = ${sumOthers} см</strong>. ${note}
+                    </p>
+                    <div class="mt-3 inline-block px-3 py-1.5 rounded-lg bg-white border border-rose-300 font-mono text-sm font-bold text-rose-800">
+                        Порушено нерівність: ${maxSide} см ${sign} ${sumOthers} см
+                    </div>
+                `;
+            }
+
+            // SVG візуалізація смужок порівняння
+            const maxPossible = Math.max(maxSide, sumOthers, 15);
+            const barScale = 440 / maxPossible;
+            const wMax = maxSide * barScale;
+            const w1 = othersArr[0] * barScale;
+            const w2 = othersArr[1] * barScale;
+            const w3 = othersArr[2] * barScale;
+
+            document.getElementById('ex-svg').innerHTML = `
+                <text x="10" y="20" font-size="12" font-weight="bold" fill="#1e3a8a">Найдовша сторона (${maxSide} см):</text>
+                <rect x="10" y="28" width="${wMax}" height="24" rx="6" fill="#1e3a8a"/>
+                <text x="${10 + wMax/2}" y="44" text-anchor="middle" font-size="12" font-weight="bold" fill="#ffffff">${maxSide} см</text>
+
+                <text x="10" y="76" font-size="12" font-weight="bold" fill="#059669">Сума трьох інших сторін (${othersArr.join(' + ')} = ${sumOthers} см):</text>
+                <rect x="10" y="84" width="${w1}" height="24" rx="4" fill="#059669" stroke="#ffffff" stroke-width="1.5"/>
+                <text x="${10 + w1/2}" y="100" text-anchor="middle" font-size="11" font-weight="bold" fill="#ffffff">${othersArr[0]}</text>
+
+                <rect x="${10 + w1}" y="84" width="${w2}" height="24" rx="4" fill="#10b981" stroke="#ffffff" stroke-width="1.5"/>
+                <text x="${10 + w1 + w2/2}" y="100" text-anchor="middle" font-size="11" font-weight="bold" fill="#ffffff">${othersArr[1]}</text>
+
+                <rect x="${10 + w1 + w2}" y="84" width="${w3}" height="24" rx="4" fill="#65a30d" stroke="#ffffff" stroke-width="1.5"/>
+                <text x="${10 + w1 + w2 + w3/2}" y="100" text-anchor="middle" font-size="11" font-weight="bold" fill="#ffffff">${othersArr[2]}</text>
+            `;
+        }
+
+        // =========================================================================
+        // 3. ПРАКТИЧНИЙ ТРЕНАЖЕР (16 ЗАВДАНЬ ФОРМАТУ НМТ ІЗ ПРЕЗЕНТАЦІЇ)
+        // =========================================================================
+        const quizQuestions = [
+            {
+                id: 1,
+                category: 'Сума кутів чотирикутника',
+                type: 'choice',
+                text: 'На рисунку зображено чотирикутник ABCD, у якому ∠A = 90°, ∠B = 90°, ∠D = 100°. Знайдіть градусну міру невідомого кута C.',
+                svg: `<svg viewBox="0 0 260 180" class="w-full max-w-[260px] h-auto">
+                        <polygon points="45,150 45,35 215,35 180,150" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2.2"/>
+                        <polyline points="45,136 59,136 59,150" fill="none" stroke="#059669" stroke-width="1.8"/>
+                        <polyline points="45,49 59,49 59,35" fill="none" stroke="#059669" stroke-width="1.8"/>
+                        <path d="M 164,150 A 16,16 0 0,1 185,134" fill="none" stroke="#d97706" stroke-width="2"/>
+                        <text x="132" y="142" font-size="13" font-weight="bold" fill="#b45309">100°</text>
+                        <path d="M 197,35 A 18,18 0 0,0 209,52" fill="none" stroke="#dc2626" stroke-width="2"/>
+                        <text x="184" y="65" font-size="14" font-weight="bold" fill="#dc2626">?</text>
+                        <text x="28" y="156" font-size="13" font-weight="bold" fill="#1e3a8a">A</text>
+                        <text x="28" y="38" font-size="13" font-weight="bold" fill="#1e3a8a">B</text>
+                        <text x="220" y="38" font-size="13" font-weight="bold" fill="#1e3a8a">C</text>
+                        <text x="186" y="156" font-size="13" font-weight="bold" fill="#1e3a8a">D</text>
+                      </svg>`,
+                options: ['100°', '90°', '80°', '120°', '50°'],
+                correctIndex: 2,
+                hint: 'Пригадайте, чому дорівнює сума всіх внутрішніх кутів будь-якого чотирикутника.',
+                explanation: 'Сума кутів чотирикутника дорівнює 360°. Отже, ∠C = 360° − (∠A + ∠B + ∠D) = 360° − (90° + 90° + 100°) = 360° − 280° = 80°.'
+            },
+            {
+                id: 2,
+                category: 'Кути паралелограма',
+                type: 'choice',
+                text: 'Сторона CD паралелограма ABCD утворює з прямою AD зовнішній кут, градусна міра якого дорівнює 55°. Визначте градусну міру кута MAB (де точка M лежить на промені DA за точкою A).',
+                svg: `<svg viewBox="0 0 280 160" class="w-full max-w-[280px] h-auto">
+                        <line x1="15" y1="130" x2="265" y2="130" stroke="#64748b" stroke-width="1.5"/>
+                        <polygon points="65,130 105,35 245,35 205,130" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2.2"/>
+                        <path d="M 223,130 A 18,18 0 0,0 212,113" fill="none" stroke="#059669" stroke-width="2"/>
+                        <text x="224" y="118" font-size="12" font-weight="bold" fill="#059669">55°</text>
+                        <path d="M 45,130 A 20,20 0 0,1 73,111" fill="none" stroke="#dc2626" stroke-width="2"/>
+                        <text x="45" y="106" font-size="13" font-weight="bold" fill="#dc2626">?</text>
+                        <text x="20" y="145" font-size="13" font-weight="bold" fill="#334155">M</text>
+                        <text x="60" y="146" font-size="13" font-weight="bold" fill="#1e3a8a">A</text>
+                        <text x="95" y="28" font-size="13" font-weight="bold" fill="#1e3a8a">B</text>
+                        <text x="248" y="38" font-size="13" font-weight="bold" fill="#1e3a8a">C</text>
+                        <text x="200" y="146" font-size="13" font-weight="bold" fill="#1e3a8a">D</text>
+                      </svg>`,
+                options: ['35°', '145°', '125°', '55°', '135°'],
+                correctIndex: 2,
+                hint: 'Прямі AB та CD паралельні. Якими є кути ∠BAD та зовнішній кут при вершині D?',
+                explanation: 'Оскільки AB ∥ CD, то відповідні кути при січній AD рівні: ∠BAD = 55°. Кут MAB є суміжним із кутом BAD, тому ∠MAB = 180° − 55° = 125°.'
+            },
+            {
+                id: 3,
+                category: 'Площа на координатній площині',
+                type: 'choice',
+                text: 'Обчисліть площу чотирикутника ABCD, сторони AB і CD якого паралельні осі Oy, якщо A(2; 1), B(2; 3), C(5; 2), D(5; 0).',
+                svg: `<svg viewBox="0 0 260 180" class="w-full max-w-[260px] h-auto">
+                        <line x1="30" y1="150" x2="235" y2="150" stroke="#334155" stroke-width="1.8"/>
+                        <line x1="30" y1="150" x2="30" y2="15" stroke="#334155" stroke-width="1.8"/>
+                        <polygon points="90,115 90,45 195,80 195,150" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.2"/>
+                        <line x1="30" y1="45" x2="90" y2="45" stroke="#94a3b8" stroke-dasharray="3 3"/>
+                        <line x1="30" y1="80" x2="195" y2="80" stroke="#94a3b8" stroke-dasharray="3 3"/>
+                        <line x1="30" y1="115" x2="90" y2="115" stroke="#94a3b8" stroke-dasharray="3 3"/>
+                        <text x="16" y="49" font-size="11" font-weight="bold">3</text>
+                        <text x="16" y="84" font-size="11" font-weight="bold">2</text>
+                        <text x="16" y="119" font-size="11" font-weight="bold">1</text>
+                        <text x="18" y="162" font-size="11" font-weight="bold">0</text>
+                        <text x="87" y="164" font-size="11" font-weight="bold">2</text>
+                        <text x="192" y="164" font-size="11" font-weight="bold">5</text>
+                        <text x="76" y="114" font-size="12" font-weight="bold" fill="#1e3a8a">A</text>
+                        <text x="84" y="38" font-size="12" font-weight="bold" fill="#1e3a8a">B</text>
+                        <text x="200" y="80" font-size="12" font-weight="bold" fill="#1e3a8a">C</text>
+                        <text x="200" y="145" font-size="12" font-weight="bold" fill="#1e3a8a">D</text>
+                      </svg>`,
+                options: ['10', '5', '3', '6', '7'],
+                correctIndex: 3,
+                hint: 'Знайдіть довжину основи AB = y_B − y_A та висоту паралелограма (відстань між прямими x = 2 та x = 5).',
+                explanation: 'Оскільки AB ∥ CD і AB = 3 − 1 = 2, CD = 2 − 0 = 2, то ABCD — паралелограм. Висота, проведена до сторони AB, дорівнює відстані між прямими x = 2 і x = 5: h = 5 − 2 = 3. Площа S = AB · h = 2 · 3 = 6.'
+            },
+            {
+                id: 4,
+                category: 'Кути паралелограма',
+                type: 'choice',
+                text: 'Сума градусних мір двох кутів паралелограма дорівнює 150°. Знайдіть градусну міру більшого кута паралелограма.',
+                svg: `<svg viewBox="0 0 260 130" class="w-full max-w-[260px] h-auto">
+                        <polygon points="35,105 75,25 225,25 185,105" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2.2"/>
+                        <path d="M 55,105 A 20,20 0 0,0 44,87" fill="none" stroke="#059669" stroke-width="2"/>
+                        <path d="M 205,25 A 20,20 0 0,0 216,43" fill="none" stroke="#059669" stroke-width="2"/>
+                        <text x="22" y="112" font-size="12" font-weight="bold" fill="#1e3a8a">A</text>
+                        <text x="65" y="20" font-size="12" font-weight="bold" fill="#1e3a8a">B</text>
+                        <text x="228" y="25" font-size="12" font-weight="bold" fill="#1e3a8a">C</text>
+                        <text x="190" y="112" font-size="12" font-weight="bold" fill="#1e3a8a">D</text>
+                      </svg>`,
+                options: ['75°', '95°', '105°', '115°', '120°'],
+                correctIndex: 2,
+                hint: 'Сума сусідніх кутів паралелограма завжди дорівнює 180°, отже йдеться про два протилежні гострі кути.',
+                explanation: 'Сума двох сусідніх кутів дорівнює 180° ≠ 150°, тому задано суму двох протилежних (рівних) кутів: ∠A + ∠C = 150° ⇒ ∠A = 150° : 2 = 75°. Більший кут паралелограма: ∠B = 180° − 75° = 105°.'
+            },
+            {
+                id: 5,
+                category: 'Кути та діагоналі ромба',
+                type: 'choice',
+                text: 'На рисунку зображено ромб ABCD. Знайдіть градусну міру кута ABC, якщо ∠CAD = 25°.',
+                svg: `<svg viewBox="0 0 260 150" class="w-full max-w-[260px] h-auto">
+                        <polygon points="30,75 130,20 230,75 130,130" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+                        <line x1="30" y1="75" x2="230" y2="75" stroke="#1e3a8a" stroke-width="1.6"/>
+                        <text x="68" y="92" font-size="12" font-weight="bold" fill="#059669">25°</text>
+                        <text x="126" y="45" font-size="13" font-weight="bold" fill="#dc2626">?</text>
+                        <text x="15" y="79" font-size="13" font-weight="bold" fill="#1e3a8a">A</text>
+                        <text x="126" y="15" font-size="13" font-weight="bold" fill="#1e3a8a">B</text>
+                        <text x="235" y="79" font-size="13" font-weight="bold" fill="#1e3a8a">C</text>
+                        <text x="126" y="145" font-size="13" font-weight="bold" fill="#1e3a8a">D</text>
+                      </svg>`,
+                options: ['155°', '130°', '120°', '100°', '50°'],
+                correctIndex: 1,
+                hint: 'Діагональ ромба є бісектрисою його кута, а сума сусідніх кутів ромба дорівнює 180°.',
+                explanation: 'Діагональ AC ромба є бісектрисою кута BAD, тому ∠BAD = 2 · ∠CAD = 2 · 25° = 50°. Оскільки сума сусідніх кутів ромба дорівнює 180°, то ∠ABC = 180° − 50° = 130°.'
+            },
+            {
+                id: 6,
+                category: 'Площа на клітинках',
+                type: 'choice',
+                text: 'На папері у клітинку зображено паралелограм ABCD, вершини якого збігаються з вершинами клітинок (основа AD = 5 клітинок, висота до неї h = 3 клітинки). Знайдіть площу паралелограма ABCD, якщо сторона клітинки 1 см.',
+                svg: `<svg viewBox="0 0 260 150" class="w-full max-w-[260px] h-auto">
+                        <defs>
+                            <pattern id="qGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+                                <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+                            </pattern>
+                        </defs>
+                        <rect x="12" y="12" width="240" height="120" fill="url(#qGrid)" stroke="#94a3b8" stroke-width="1"/>
+                        <polygon points="36,108 84,36 204,36 156,108" fill="rgba(30, 58, 138, 0.15)" stroke="#1e3a8a" stroke-width="2.4"/>
+                        <line x1="84" y1="36" x2="84" y2="108" stroke="#059669" stroke-width="2" stroke-dasharray="4 2"/>
+                        <text x="22" y="114" font-size="12" font-weight="bold" fill="#1e3a8a">A</text>
+                        <text x="72" y="30" font-size="12" font-weight="bold" fill="#1e3a8a">B</text>
+                        <text x="208" y="32" font-size="12" font-weight="bold" fill="#1e3a8a">C</text>
+                        <text x="160" y="114" font-size="12" font-weight="bold" fill="#1e3a8a">D</text>
+                      </svg>`,
+                options: ['9 см²', '12 см²', '15 см²', '18 см²', '24 см²'],
+                correctIndex: 2,
+                hint: 'Порахуйте кількість клітинок у нижній основі AD та кількість клітинок по вертикалі (висоту).',
+                explanation: 'Довжина основи AD становить 5 клітинок (5 см), а висота, опущена на цю сторону, дорівнює 3 клітинкам (3 см). Площа S = a · h = 5 · 3 = 15 см².'
+            },
+            {
+                id: 7,
+                category: 'Середня лінія та периметр',
+                type: 'choice',
+                text: 'У рівносторонньому трикутнику ABC проведено середню лінію KM. Периметр трикутника KBM дорівнює 12 см. Визначте периметр чотирикутника AKMC.',
+                svg: `<svg viewBox="0 0 240 180" class="w-full max-w-[240px] h-auto">
+                        <polygon points="40,155 120,25 200,155" fill="#f8fafc" stroke="#1e3a8a" stroke-width="2.2"/>
+                        <polygon points="40,155 80,90 160,90 200,155" fill="#ecfccb" stroke="#1e3a8a" stroke-width="2.2"/>
+                        <line x1="80" y1="90" x2="160" y2="90" stroke="#059669" stroke-width="2.5"/>
+                        <text x="24" y="160" font-size="13" font-weight="bold" fill="#1e3a8a">A</text>
+                        <text x="116" y="18" font-size="13" font-weight="bold" fill="#1e3a8a">B</text>
+                        <text x="204" y="160" font-size="13" font-weight="bold" fill="#1e3a8a">C</text>
+                        <text x="62" y="92" font-size="13" font-weight="bold" fill="#059669">K</text>
+                        <text x="166" y="92" font-size="13" font-weight="bold" fill="#059669">M</text>
+                      </svg>`,
+                options: ['32 см', '28 см', '24 см', '20 см', '16 см'],
+                correctIndex: 3,
+                hint: 'Знайдіть сторону маленького рівностороннього трикутника KBM, а потім визначте всі сторони трапеції AKMC.',
+                explanation: 'Трикутник KBM також є рівностороннім, тому його сторона KB = BM = KM = 12 : 3 = 4 см. Оскільки KM — середня лінія, то AK = KB = 4 см, MC = BM = 4 см, а основа AC = 2 · KM = 8 см. Периметр P(AKMC) = AK + KM + MC + AC = 4 + 4 + 4 + 8 = 20 см.'
+            },
+            {
+                id: 8,
+                category: 'Властивості прямокутника (I–III)',
+                type: 'choice',
+                text: 'Які з наведених тверджень є правильними?\nІ. Діагоналі будь-якого прямокутника є бісектрисами його кутів.\nІІ. Діагоналі будь-якого прямокутника ділять його на чотири рівні трикутники.\nІІІ. Діагоналі будь-якого прямокутника рівні.',
+                svg: `<svg viewBox="0 0 240 130" class="w-full max-w-[240px] h-auto">
+                        <rect x="35" y="20" width="170" height="90" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2.2"/>
+                        <line x1="35" y1="20" x2="205" y2="110" stroke="#059669" stroke-width="1.8"/>
+                        <line x1="35" y1="110" x2="205" y2="20" stroke="#059669" stroke-width="1.8"/>
+                      </svg>`,
+                options: ['лише І', 'лише ІІ та ІІІ', 'лише І та ІІІ', 'лише ІІ', 'лише ІІІ'],
+                correctIndex: 4,
+                hint: 'Перевірте кожне твердження на прикладі неквадратного прямокутника зі сторонами, наприклад, 3 і 4.',
+                explanation: 'І — хибне (це властивість ромба/квадрата). ІІ — хибне (діагоналі прямокутника ділять його на дві пари рівних трикутників, але не на 4 рівні між собою). ІІІ — правильне (діагоналі будь-якого прямокутника рівні).'
+            },
+            {
+                id: 9,
+                category: 'Діагоналі та висота ромба',
+                type: 'choice',
+                text: 'Периметр ромба дорівнює 80 см, а його висота — 12 см. Визначте довжину (у см) меншої діагоналі ромба.',
+                svg: `<svg viewBox="0 0 260 160" class="w-full max-w-[260px] h-auto">
+                        <polygon points="30,135 80,25 220,25 170,135" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>
+                        <line x1="80" y1="25" x2="80" y2="135" stroke="#dc2626" stroke-width="2"/>
+                        <polyline points="80,123 92,123 92,135" fill="none" stroke="#dc2626" stroke-width="1.6"/>
+                        <line x1="80" y1="25" x2="170" y2="135" stroke="#1e3a8a" stroke-width="2" stroke-dasharray="4 2"/>
+                        <text x="62" y="85" font-size="12" font-weight="bold" fill="#dc2626">12</text>
+                        <text x="150" y="18" font-size="12" font-weight="bold" fill="#059669">20</text>
+                        <text x="18" y="140" font-size="12" font-weight="bold" fill="#1e3a8a">A</text>
+                        <text x="72" y="18" font-size="12" font-weight="bold" fill="#1e3a8a">B</text>
+                        <text x="224" y="28" font-size="12" font-weight="bold" fill="#1e3a8a">C</text>
+                        <text x="174" y="142" font-size="12" font-weight="bold" fill="#1e3a8a">D</text>
+                      </svg>`,
+                options: ['8√5', '4√10', '20', '16', '6√10'],
+                correctIndex: 1,
+                hint: 'Знайдіть сторону ромба (80 : 4 = 20), потім за теоремою Піфагора знайдіть відрізок основи, що відтинає висота.',
+                explanation: 'Сторона ромба a = 80 : 4 = 20 см. Проведемо висоту BH = 12 см на сторону AD. Із прямокутного △ABH: AH = √(20² − 12²) = √(400 − 144) = 16 см. Тоді HD = AD − AH = 20 − 16 = 4 см. Із прямокутного △BHD менша діагональ BD = √(BH² + HD²) = √(12² + 4²) = √160 = 4√10 см.'
+            },
+            {
+                id: 10,
+                category: 'Периметр ромба',
+                type: 'choice',
+                text: 'Довжина сторони ромба ABCD виражається цілим числом. Якому числу з наведених може дорівнювати периметр ромба?',
+                svg: `<svg viewBox="0 0 220 130" class="w-full max-w-[220px] h-auto">
+                        <polygon points="30,65 110,20 190,65 110,110" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2.2"/>
+                        <text x="60" y="38" font-size="12" font-weight="bold" fill="#1e3a8a">a</text>
+                        <text x="155" y="38" font-size="12" font-weight="bold" fill="#1e3a8a">a</text>
+                        <text x="60" y="100" font-size="12" font-weight="bold" fill="#1e3a8a">a</text>
+                        <text x="155" y="100" font-size="12" font-weight="bold" fill="#1e3a8a">a</text>
+                      </svg>`,
+                options: ['38', '65', '82', '42', '56'],
+                correctIndex: 4,
+                hint: 'Усі 4 сторони ромба рівні, тому його периметр P = 4a має ділитися націло на 4.',
+                explanation: 'Периметр ромба P = 4a. Оскільки a — ціле число, P має ділитися на 4 без остачі. Серед варіантів 38, 65, 82, 42, 56 на 4 ділиться лише число 56 (56 : 4 = 14).'
+            },
+            {
+                id: 11,
+                category: 'Площа прямокутника та тригонометрія',
+                type: 'choice',
+                text: 'На стороні BC прямокутника ABCD вибрано точку K так, що AK = 8 см, ∠BAK = 30°. Відрізок AK є бісектрисою кута BAC. Знайдіть площу цього прямокутника.',
+                svg: `<svg viewBox="0 0 260 140" class="w-full max-w-[260px] h-auto">
+                        <rect x="35" y="25" width="190" height="90" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2.2"/>
+                        <line x1="35" y1="115" x2="90" y2="25" stroke="#059669" stroke-width="2"/>
+                        <line x1="35" y1="115" x2="225" y2="25" stroke="#64748b" stroke-width="1.6"/>
+                        <text x="41" y="75" font-size="11" font-weight="bold" fill="#059669">30°</text>
+                        <text x="68" y="76" font-size="11" font-weight="bold" fill="#1e3a8a">8</text>
+                        <text x="20" y="120" font-size="12" font-weight="bold" fill="#1e3a8a">A</text>
+                        <text x="20" y="26" font-size="12" font-weight="bold" fill="#1e3a8a">B</text>
+                        <text x="86" y="18" font-size="12" font-weight="bold" fill="#059669">K</text>
+                        <text x="229" y="26" font-size="12" font-weight="bold" fill="#1e3a8a">C</text>
+                        <text x="229" y="120" font-size="12" font-weight="bold" fill="#1e3a8a">D</text>
+                      </svg>`,
+                options: ['16 см²', '48√3 см²', '24√3 см²', '48 см²', '16√3 см²'],
+                correctIndex: 1,
+                hint: 'З прямокутного △ABK знайдіть сторону AB, а потім з △ABC (де ∠BAC = 60°) знайдіть сторону BC.',
+                explanation: 'У прямокутному △ABK: AB = AK · cos 30° = 8 · (√3/2) = 4√3 см. Оскільки AK — бісектриса ∠BAC, то ∠BAC = 2 · 30° = 60°. У прямокутному △ABC: BC = AB · tg 60° = 4√3 · √3 = 12 см. Площа S = AB · BC = 4√3 · 12 = 48√3 см².'
+            },
+            {
+                id: 12,
+                category: 'Бісектриса кута паралелограма',
+                type: 'choice',
+                text: 'Бісектриса гострого кута A паралелограма ABCD ділить сторону BC на відрізки BM = 3 см і MC = 5 см. Знайдіть периметр паралелограма ABCD.',
+                svg: `<svg viewBox="0 0 270 140" class="w-full max-w-[270px] h-auto">
+                        <polygon points="35,115 65,30 235,30 205,115" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2.2"/>
+                        <line x1="35" y1="115" x2="128" y2="30" stroke="#d97706" stroke-width="2.2"/>
+                        <text x="92" y="22" font-size="12" font-weight="bold" fill="#d97706">3</text>
+                        <text x="178" y="22" font-size="12" font-weight="bold" fill="#1e3a8a">5</text>
+                        <text x="20" y="120" font-size="12" font-weight="bold" fill="#1e3a8a">A</text>
+                        <text x="53" y="26" font-size="12" font-weight="bold" fill="#1e3a8a">B</text>
+                        <text x="124" y="22" font-size="12" font-weight="bold" fill="#d97706">M</text>
+                        <text x="239" y="28" font-size="12" font-weight="bold" fill="#1e3a8a">C</text>
+                        <text x="208" y="120" font-size="12" font-weight="bold" fill="#1e3a8a">D</text>
+                      </svg>`,
+                options: ['18 см', '20 см', '22 см', '24 см', '26 см'],
+                correctIndex: 2,
+                hint: 'Бісектриса кута паралелограма відтинає від нього рівнобедрений трикутник ABM.',
+                explanation: 'За властивістю бісектриси паралелограма △ABM — рівнобедрений із основою AM, тому AB = BM = 3 см. Сторона BC = BM + MC = 3 + 5 = 8 см. Периметр P = 2 · (AB + BC) = 2 · (3 + 8) = 22 см.'
+            },
+            {
+                id: 13,
+                category: 'Площа частини паралелограма',
+                type: 'choice',
+                text: 'На рисунку зображено паралелограм ABCD, площа якого дорівнює 60 см². Точка M належить стороні BC. Визначте площу фігури, що складається з двох зафарбованих трикутників ABM та MCD.',
+                svg: `<svg viewBox="0 0 260 140" class="w-full max-w-[260px] h-auto">
+                        <polygon points="35,115 75,30 225,30 185,115" fill="#ffffff" stroke="#1e3a8a" stroke-width="2.2"/>
+                        <polygon points="35,115 75,30 135,30" fill="#bbf7d0" stroke="#1e3a8a" stroke-width="2"/>
+                        <polygon points="135,30 225,30 185,115" fill="#bbf7d0" stroke="#1e3a8a" stroke-width="2"/>
+                        <text x="20" y="120" font-size="12" font-weight="bold" fill="#1e3a8a">A</text>
+                        <text x="63" y="24" font-size="12" font-weight="bold" fill="#1e3a8a">B</text>
+                        <text x="131" y="22" font-size="12" font-weight="bold" fill="#059669">M</text>
+                        <text x="228" y="26" font-size="12" font-weight="bold" fill="#1e3a8a">C</text>
+                        <text x="188" y="120" font-size="12" font-weight="bold" fill="#1e3a8a">D</text>
+                      </svg>`,
+                options: ['45 см²', '40 см²', '35 см²', '30 см²', '20 см²'],
+                correctIndex: 3,
+                hint: 'Порівняйте площу незафарбованого трикутника AMD із площею всього паралелограма.',
+                explanation: 'Незафарбований трикутник AMD має спільну з паралелограмом основу AD і таку саму висоту h, тому S(AMD) = ½ · AD · h = ½ S(ABCD) = 30 см². Тоді сума площ зафарбованих трикутників дорівнює 60 − 30 = 30 см².'
+            },
+            {
+                id: 14,
+                category: 'Відкрита задача з короткою відповіддю',
+                type: 'number',
+                text: 'Точки K і L — середини сторін AB і AD паралелограма ABCD. Знайдіть площу п’ятикутника KBCDL (у см²), якщо площа паралелограма ABCD дорівнює 24 см².',
+                svg: `<svg viewBox="0 0 260 140" class="w-full max-w-[260px] h-auto">
+                        <polygon points="35,115 75,30 225,30 185,115" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2.2"/>
+                        <polygon points="35,115 55,72.5 110,115" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
+                        <text x="20" y="120" font-size="12" font-weight="bold" fill="#1e3a8a">A</text>
+                        <text x="63" y="24" font-size="12" font-weight="bold" fill="#1e3a8a">B</text>
+                        <text x="228" y="26" font-size="12" font-weight="bold" fill="#1e3a8a">C</text>
+                        <text x="188" y="120" font-size="12" font-weight="bold" fill="#1e3a8a">D</text>
+                        <text x="38" y="72" font-size="12" font-weight="bold" fill="#059669">K</text>
+                        <text x="106" y="130" font-size="12" font-weight="bold" fill="#059669">L</text>
+                      </svg>`,
+                correctNumber: 21,
+                unit: 'см²',
+                hint: 'Яку частину від площі трикутника ABD становить трикутник AKL (де KL — середня лінія)?',
+                explanation: 'Діагональ BD ділить паралелограм навпіл: S(ABD) = 24 : 2 = 12 см². Відрізок KL — середня лінія △ABD, тому S(AKL) = ¼ S(ABD) = 12 : 4 = 3 см². Отже, S(KBCDL) = S(ABCD) − S(AKL) = 24 − 3 = 21 см².'
+            },
+            {
+                id: 15,
+                category: 'Відкрита задача з короткою відповіддю',
+                type: 'number',
+                text: 'На рисунку зображено квадрат ABCD зі стороною 24 см. На сторонах BC і AD вибрано відповідно точки K і M так, що AM : MD = 1 : 2, а KC = 6 см. Знайдіть довжину відрізка KM (у см).',
+                svg: `<svg viewBox="0 0 220 180" class="w-full max-w-[220px] h-auto">
+                        <rect x="40" y="25" width="140" height="130" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2.2"/>
+                        <line x1="87" y1="155" x2="145" y2="25" stroke="#059669" stroke-width="2.4"/>
+                        <text x="24" y="160" font-size="12" font-weight="bold" fill="#1e3a8a">A</text>
+                        <text x="24" y="26" font-size="12" font-weight="bold" fill="#1e3a8a">B</text>
+                        <text x="142" y="18" font-size="12" font-weight="bold" fill="#059669">K</text>
+                        <text x="185" y="26" font-size="12" font-weight="bold" fill="#1e3a8a">C</text>
+                        <text x="82" y="170" font-size="12" font-weight="bold" fill="#059669">M</text>
+                        <text x="185" y="160" font-size="12" font-weight="bold" fill="#1e3a8a">D</text>
+                      </svg>`,
+                correctNumber: 26,
+                unit: 'см',
+                hint: 'Опустіть перпендикуляр KH на сторону AD. Знайдіть довжини відрізків AM, HD, MH та застосуйте теорему Піфагора.',
+                explanation: 'Оскільки AM : MD = 1 : 2 і AD = 24 см, то AM = 24 : 3 = 8 см. Опустимо висоту KH ⊥ AD (KH = AB = 24 см). Тоді HD = KC = 6 см, а відрізок MH = AD − AM − HD = 24 − 8 − 6 = 10 см. За теоремою Піфагора: KM = √(KH² + MH²) = √(24² + 10²) = √(576 + 100) = √676 = 26 см.'
+            },
+            {
+                id: 16,
+                category: 'Встановлення відповідності (Формат НМТ)',
+                type: 'matching',
+                text: 'Установіть відповідність між геометричною фігурою (1–3) та її площею (А–Г):',
+                svg: `<svg viewBox="0 0 260 120" class="w-full max-w-[260px] h-auto">
+                        <polygon points="15,60 55,25 95,60 55,95" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+                        <text x="55" y="112" text-anchor="middle" font-size="11" font-weight="bold">1) Ромб</text>
+                        <rect x="115" y="30" width="55" height="55" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2"/>
+                        <circle cx="142.5" cy="57.5" r="27.5" fill="none" stroke="#e11d48" stroke-width="1.5"/>
+                        <text x="142" y="112" text-anchor="middle" font-size="11" font-weight="bold">2) Квадрат</text>
+                        <rect x="188" y="35" width="60" height="45" fill="#fefce8" stroke="#ca8a04" stroke-width="2"/>
+                        <line x1="188" y1="35" x2="248" y2="80" stroke="#ca8a04" stroke-width="1.5"/>
+                        <text x="218" y="112" text-anchor="middle" font-size="11" font-weight="bold">3) Прямокутник</text>
+                      </svg>`,
+                leftItems: [
+                    '1. Ромб зі стороною 6 см і тупим кутом 120°',
+                    '2. Квадрат, у який уписане коло радіуса 2 см',
+                    '3. Прямокутник, більша сторона якого 6 см й утворює з діагоналлю кут 30°'
+                ],
+                rightOptions: [
+                    { key: 'А', label: '16 см²' },
+                    { key: 'Б', label: '18√3 см²' },
+                    { key: 'В', label: '12√3 см²' },
+                    { key: 'Г', label: '18 см²' }
+                ],
+                correctMap: { 0: 'Б', 1: 'А', 2: 'В' },
+                hint: '1) Гострий кут ромба 60°, S = a² sin 60°; 2) Сторона квадрата a = 2r; 3) Друга сторона прямокутника b = 6 · tg 30°.',
+                explanation: '1) Гострий кут ромба 180° − 120° = 60°. S = 6² · sin 60° = 36 · (√3/2) = 18√3 см² (Б).\n2) Сторона квадрата дорівнює діаметру кола: a = 2 · 2 = 4 см, S = 4² = 16 см² (А).\n3) Друга сторона прямокутника b = 6 · tg 30° = 6 / √3 = 2√3 см. Площа S = 6 · 2√3 = 12√3 см² (В).'
+            }
+        ];
+
+        // Стан проходження тесту
+        let currentQIndex = 0;
+        const userAnswers = new Array(quizQuestions.length).fill(null);
+        const isChecked = new Array(quizQuestions.length).fill(false);
+        const isCorrectArr = new Array(quizQuestions.length).fill(false);
+
+        function initQuiz() {
+            renderQuizDots();
+            renderCurrentQuestion();
+        }
+
+        function renderQuizDots() {
+            const dotsContainer = document.getElementById('quiz-dots');
+            dotsContainer.innerHTML = quizQuestions.map((q, idx) => {
+                let classes = 'w-8 h-8 rounded-lg font-mono text-xs font-bold transition flex items-center justify-center border ';
+                if (idx === currentQIndex) {
+                    classes += 'ring-2 ring-blue-900 ring-offset-1 ';
+                }
+                if (isChecked[idx]) {
+                    classes += isCorrectArr[idx]
+                        ? 'bg-emerald-600 text-white border-emerald-600'
+                        : 'bg-rose-500 text-white border-rose-500';
+                } else {
+                    classes += idx === currentQIndex
+                        ? 'bg-blue-900 text-white border-blue-900'
+                        : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100';
+                }
+                return `<button onclick="goToQuestion(${idx})" class="${classes}">${idx + 1}</button>`;
+            }).join('');
+
+            const correctCount = isCorrectArr.filter(Boolean).length;
+            document.getElementById('quiz-score-text').textContent = `${correctCount} з ${quizQuestions.length}`;
+            document.getElementById('nav-score-badge').textContent = `${correctCount}/${quizQuestions.length}`;
+            const progress = ((currentQIndex + 1) / quizQuestions.length) * 100;
+            document.getElementById('quiz-progress-bar').style.width = `${progress}%`;
+        }
+
+        function goToQuestion(idx) {
+            currentQIndex = idx;
+            document.getElementById('quiz-summary-modal').classList.add('hidden');
+            document.getElementById('quiz-card-container').classList.remove('hidden');
+            renderQuizDots();
+            renderCurrentQuestion();
+        }
+
+        function renderCurrentQuestion() {
+            const q = quizQuestions[currentQIndex];
+            const container = document.getElementById('quiz-card-container');
+            const checked = isChecked[currentQIndex];
+            const ans = userAnswers[currentQIndex];
+            const letters = ['А', 'Б', 'В', 'Г', 'Д'];
+
+            let answerAreaHtml = '';
+
+            if (q.type === 'choice') {
+                answerAreaHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-4">` +
+                    q.options.map((opt, idx) => {
+                        let btnStyle = 'border-slate-200 bg-slate-50 hover:bg-blue-50/60 hover:border-blue-400 text-slate-800';
+                        if (!checked && ans === idx) {
+                            btnStyle = 'border-blue-900 bg-blue-50 text-blue-950 ring-2 ring-blue-900/20';
+                        } else if (checked) {
+                            if (idx === q.correctIndex) {
+                                btnStyle = 'border-emerald-600 bg-emerald-50 text-emerald-950 font-bold';
+                            } else if (ans === idx && idx !== q.correctIndex) {
+                                btnStyle = 'border-rose-500 bg-rose-50 text-rose-950';
+                            } else {
+                                btnStyle = 'border-slate-200 bg-slate-50/50 text-slate-400';
+                            }
+                        }
+
+                        return `
+                            <button onclick="selectChoice(${idx})" ${checked ? 'disabled' : ''} 
+                                    class="p-3.5 rounded-xl border-2 text-left flex items-center gap-3 transition ${btnStyle}">
+                                <span class="w-7 h-7 rounded-lg bg-white border border-slate-300 font-bold text-xs flex items-center justify-center shrink-0">${letters[idx]}</span>
+                                <span class="font-mono text-sm sm:text-base font-semibold">${opt}</span>
+                            </button>
+                        `;
+                    }).join('') + `</div>`;
+            } else if (q.type === 'number') {
+                const val = ans !== null ? ans : '';
+                let inputStyle = 'border-slate-300 focus:border-blue-900';
+                if (checked) {
+                    inputStyle = isCorrectArr[currentQIndex]
+                        ? 'border-emerald-600 bg-emerald-50 text-emerald-900'
+                        : 'border-rose-500 bg-rose-50 text-rose-900';
+                }
+                answerAreaHtml = `
+                    <div class="mt-4 flex flex-wrap items-center gap-3">
+                        <label class="text-sm font-bold text-slate-700">Ваша відповідь:</label>
+                        <input type="number" step="any" id="num-answer-input" value="${val}" ${checked ? 'disabled' : ''}
+                               oninput="saveNumberAnswer(this.value)"
+                               placeholder="Введіть число..."
+                               class="w-44 px-4 py-2.5 rounded-xl border-2 font-mono text-base font-bold outline-none transition ${inputStyle}">
+                        <span class="text-sm font-semibold text-slate-500">${q.unit}</span>
+                    </div>
+                `;
+            } else if (q.type === 'matching') {
+                const currentMap = ans || {};
+                answerAreaHtml = `
+                    <div class="mt-4 space-y-3">
+                        ${q.leftItems.map((item, rowIdx) => {
+                            const selectedKey = currentMap[rowIdx] || '';
+                            let selectBorder = 'border-slate-300';
+                            if (checked) {
+                                selectBorder = selectedKey === q.correctMap[rowIdx]
+                                    ? 'border-emerald-600 bg-emerald-50 text-emerald-900'
+                                    : 'border-rose-500 bg-rose-50 text-rose-900';
+                            }
+                            return `
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                    <span class="text-sm font-medium text-slate-800">${item}</span>
+                                    <select onchange="saveMatchingAnswer(${rowIdx}, this.value)" ${checked ? 'disabled' : ''}
+                                            class="px-3 py-2 rounded-lg border-2 bg-white font-mono text-sm font-bold outline-none ${selectBorder}">
+                                        <option value="">Оберіть варіант...</option>
+                                        ${q.rightOptions.map(ro => `
+                                            <option value="${ro.key}" ${selectedKey === ro.key ? 'selected' : ''}>${ro.key}) ${ro.label}</option>
+                                        `).join('')}
+                                    </select>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            }
+
+            // Блок пояснення після перевірки
+            let feedbackHtml = '';
+            if (checked) {
+                const ok = isCorrectArr[currentQIndex];
+                feedbackHtml = `
+                    <div class="mt-6 p-4 sm:p-5 rounded-2xl border-2 ${ok ? 'bg-emerald-50/90 border-emerald-500' : 'bg-rose-50/90 border-rose-500'}">
+                        <div class="flex items-center gap-2 font-extrabold text-base ${ok ? 'text-emerald-900' : 'text-rose-900'}">
+                            <span>${ok ? '✓ Правильно!' : '✕ Помилка в обчисленнях'}</span>
+                        </div>
+                        <p class="text-sm text-slate-800 mt-2 whitespace-pre-line leading-relaxed">
+                            <strong>Покрокове розв'язання:</strong><br>${q.explanation}
+                        </p>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = `
+                <div class="bg-slate-50 px-6 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-lg bg-blue-900 text-white font-mono text-xs font-bold">Завдання ${currentQIndex + 1} / ${quizQuestions.length}</span>
+                        <span class="text-xs font-semibold text-slate-600">${q.category}</span>
+                    </div>
+                    <button onclick="toggleHint()" class="text-xs font-bold text-amber-700 hover:text-amber-800 flex items-center gap-1 bg-amber-50 px-3 py-1 rounded-lg border border-amber-200">
+                        <span>💡 Підказка</span>
+                    </button>
+                </div>
+
+                <div class="p-6">
+                    <!-- Прихована підказка -->
+                    <div id="question-hint-box" class="hidden mb-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950">
+                        <strong>Підказка:</strong> ${q.hint}
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                        <div class="lg:col-span-8">
+                            <p class="text-base sm:text-lg font-semibold text-slate-900 whitespace-pre-line leading-relaxed">${q.text}</p>
+                            ${answerAreaHtml}
+                        </div>
+                        <div class="lg:col-span-4 bg-slate-50 rounded-xl border border-slate-200 p-4 flex items-center justify-center">
+                            ${q.svg}
+                        </div>
+                    </div>
+
+                    ${feedbackHtml}
+
+                    <!-- Нижня панель кнопок -->
+                    <div class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                        <button onclick="prevQuestion()" ${currentQIndex === 0 ? 'disabled' : ''} 
+                                class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40 transition">
+                            ← Попереднє
+                        </button>
+
+                        <div class="flex items-center gap-2">
+                            ${!checked ? `
+                                <button onclick="checkCurrentAnswer()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition">
+                                    Перевірити відповідь
+                                </button>
+                            ` : ''}
+
+                            ${currentQIndex < quizQuestions.length - 1 ? `
+                                <button onclick="nextQuestion()" class="px-5 py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-sm font-bold shadow-sm transition">
+                                    Наступне →
+                                </button>
+                            ` : `
+                                <button onclick="finishQuiz()" class="px-5 py-2.5 rounded-xl bg-lime-500 hover:bg-lime-400 text-blue-950 text-sm font-bold shadow-sm transition">
+                                    Завершити тест
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleHint() {
+            document.getElementById('question-hint-box').classList.toggle('hidden');
+        }
+
+        function selectChoice(idx) {
+            if (isChecked[currentQIndex]) return;
+            userAnswers[currentQIndex] = idx;
+            renderCurrentQuestion();
+        }
+
+        function saveNumberAnswer(val) {
+            if (isChecked[currentQIndex]) return;
+            userAnswers[currentQIndex] = val === '' ? null : parseFloat(val);
+        }
+
+        function saveMatchingAnswer(rowIdx, key) {
+            if (isChecked[currentQIndex]) return;
+            if (!userAnswers[currentQIndex]) userAnswers[currentQIndex] = {};
+            userAnswers[currentQIndex][rowIdx] = key;
+        }
+
+        function checkCurrentAnswer() {
+            const q = quizQuestions[currentQIndex];
+            const ans = userAnswers[currentQIndex];
+
+            // Перевірка, чи дав користувач відповідь (без використання alert())
+            if (ans === null || ans === undefined || (q.type === 'matching' && Object.keys(ans).length < q.leftItems.length)) {
+                const hintBox = document.getElementById('question-hint-box');
+                hintBox.classList.remove('hidden');
+                hintBox.innerHTML = `<span class="font-bold text-rose-700">Спочатку оберіть або введіть вашу відповідь перед перевіркою!</span>`;
+                return;
+            }
+
+            let correct = false;
+            if (q.type === 'choice') {
+                correct = ans === q.correctIndex;
+            } else if (q.type === 'number') {
+                correct = Math.abs(ans - q.correctNumber) < 0.01;
+            } else if (q.type === 'matching') {
+                correct = Object.keys(q.correctMap).every(k => ans[k] === q.correctMap[k]);
+            }
+
+            isChecked[currentQIndex] = true;
+            isCorrectArr[currentQIndex] = correct;
+            renderQuizDots();
+            renderCurrentQuestion();
+        }
+
+        function prevQuestion() {
+            if (currentQIndex > 0) goToQuestion(currentQIndex - 1);
+        }
+
+        function nextQuestion() {
+            if (currentQIndex < quizQuestions.length - 1) goToQuestion(currentQIndex + 1);
+        }
+
+        function finishQuiz() {
+            const correctCount = isCorrectArr.filter(Boolean).length;
+            const percent = Math.round((correctCount / quizQuestions.length) * 100);
+            document.getElementById('quiz-card-container').classList.add('hidden');
+            const summary = document.getElementById('quiz-summary-modal');
+            summary.classList.remove('hidden');
+            document.getElementById('quiz-summary-text').innerHTML = `
+                Ви правильно розв'язали <strong class="text-emerald-700 font-mono text-lg">${correctCount} із ${quizQuestions.length}</strong> завдань (${percent}%). 
+                Продовжуйте тренування, щоб закріпити всі властивості паралелограма, прямокутника та ромба!
+            `;
+        }
+
+        function closeSummaryAndReview() {
+            document.getElementById('quiz-summary-modal').classList.add('hidden');
+            document.getElementById('quiz-card-container').classList.remove('hidden');
+            goToQuestion(0);
+        }
+
+        function resetQuiz() {
+            currentQIndex = 0;
+            userAnswers.fill(null);
+            isChecked.fill(false);
+            isCorrectArr.fill(false);
+            document.getElementById('quiz-summary-modal').classList.add('hidden');
+            document.getElementById('quiz-card-container').classList.remove('hidden');
+            renderQuizDots();
+            renderCurrentQuestion();
+        }
+
+        // Ініціалізація при завантаженні сторінки
+        window.onload = function () {
+            updateLab();
+            updateExistenceLab();
+            initQuiz();
+        };
+    </script>
+</body>
+</html>
