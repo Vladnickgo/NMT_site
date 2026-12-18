@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Квадрат і трапеція — Інтерактивний тренажер (НМТ)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#EEF2FF',
+              100: '#E0E7FF',
+              500: '#6366F1',
+              600: '#4F46E5',
+              700: '#4338CA',
+              800: '#3730A3'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background: #F8FAFC; color: #0F172A; font-family: 'Inter', system-ui, sans-serif; }
+    .math-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.1; margin: 0 2px; font-size: 0.92em; }
+    .math-frac > span:first-child { border-bottom: 1.5px solid currentColor; padding: 0 4px 1px; }
+    .math-frac > span:last-child { padding: 1px 4px 0; }
+    .math-sqrt { display: inline-flex; align-items: baseline; }
+    .math-sqrt-bar { border-top: 1.5px solid currentColor; padding: 0 2px; margin-left: 1px; }
+    .svg-card svg { width: 100%; height: auto; max-height: 220px; display: block; margin: 0 auto; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+    input[type="range"] { accent-color: #4338CA; }
+    .toast-enter { animation: slideUp 0.25s ease-out; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 1023px) { .mobile-nav-hide-scrollbar::-webkit-scrollbar { display: none; } }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Sidebar (Desktop) / Top Nav (Mobile) -->
+    <aside class="lg:w-72 lg:min-h-screen bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex-shrink-0 sticky top-0 z-30 lg:flex lg:flex-col">
+      <div class="p-4 lg:p-6 border-b border-slate-100 flex items-center justify-between lg:block">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-700 text-white flex items-center justify-center shadow-sm flex-shrink-0">
+            <svg viewBox="0 0 28 28" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="4" y="4" width="12" height="12" rx="1.5" />
+              <path d="M12 24 L24 24 L21 15 L15 15 Z" fill="rgba(255,255,255,0.2)" />
+            </svg>
+          </div>
+          <div>
+            <div class="font-bold text-slate-900 text-sm lg:text-base leading-tight">Квадрат і трапеція</div>
+            <div class="text-xs text-slate-500">Тренажер НМТ</div>
+          </div>
+        </div>
+        <button onclick="openResetModal()" class="lg:hidden text-xs font-medium text-rose-600 bg-rose-50 px-2.5 py-1.5 rounded-lg border border-rose-200">
+          Скинути
+        </button>
+      </div>
+
+      <!-- Navigation -->
+      <nav id="main-nav" class="flex lg:flex-col gap-1 p-2 lg:p-4 overflow-x-auto mobile-nav-hide-scrollbar lg:flex-1">
+        <!-- Populated by JS -->
+      </nav>
+
+      <!-- Progress Box (Desktop) -->
+      <div class="hidden lg:block p-5 border-t border-slate-100 bg-slate-50/70">
+        <div class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-2">
+          <span>Загальний прогрес</span>
+          <span id="sidebar-progress-text" class="text-indigo-700">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden mb-3">
+          <div id="sidebar-progress-bar" class="h-full bg-indigo-700 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="flex items-center justify-between text-xs text-slate-500 mb-3">
+          <span>Точність: <strong id="sidebar-accuracy" class="text-emerald-700">0%</strong></span>
+          <span id="sidebar-done-count">0/0</span>
+        </div>
+        <button onclick="openResetModal()" class="w-full py-2 px-3 rounded-xl text-xs font-medium text-rose-600 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 transition">
+          Скинути прогрес
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full">
+      <!-- Mobile Progress Bar -->
+      <div class="lg:hidden mb-4 bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex items-center gap-3">
+        <div class="flex-1">
+          <div class="flex justify-between text-xs font-semibold mb-1">
+            <span class="text-slate-600">Прогрес</span>
+            <span id="mobile-progress-text" class="text-indigo-700">0%</span>
+          </div>
+          <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div id="mobile-progress-bar" class="h-full bg-indigo-700 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="text-right text-xs text-slate-500 pl-2 border-l border-slate-200">
+          <div>Точність</div>
+          <strong id="mobile-accuracy" class="text-emerald-700">0%</strong>
+        </div>
+      </div>
+
+      <!-- Views -->
+      <section id="view-overview" class="view-section space-y-6"></section>
+      <section id="view-theory" class="view-section hidden space-y-6"></section>
+      <section id="view-tests" class="view-section hidden space-y-6"></section>
+      <section id="view-matching" class="view-section hidden space-y-6"></section>
+      <section id="view-problems" class="view-section hidden space-y-6"></section>
+    </main>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-sm w-full p-6 space-y-4">
+      <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl font-bold">!</div>
+      <div>
+        <h3 class="text-lg font-bold text-slate-900">Скинути весь прогрес?</h3>
+        <p class="text-sm text-slate-600 mt-1">Усі пройдені тести, завдання на відповідність та відкриті задачі буде очищено з пам'яті браузера.</p>
+      </div>
+      <div class="flex gap-2 justify-end pt-2">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition">Скасувати</button>
+        <button onclick="confirmResetProgress()" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition">Так, скинути</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // STATE & LOCAL STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'geom_square_trapezoid_nmt_v1';
+
+    const defaultState = {
+      activeTab: 'overview',
+      theoryTab: 'square',
+      testFilter: 'Усі',
+      testAnswers: {},       // { testId: 'А'..'Д' }
+      testRevealed: {},      // { testId: true }
+      matchingAnswers: {},   // { matchId: { 1: 'А', 2: 'Б', ... } }
+      matchingChecked: {},   // { matchId: true }
+      matchingRevealed: {},  // { matchId: true }
+      problemInputs: {},     // { key: 'value' }
+      problemChecked: {},    // { key: true/false }
+      problemRevealed: {},   // { probId: true }
+      labs: {
+        sqA: 8, sqDiag: true, sqIn: false, sqOut: false, sqAngles: true, sqBis: false,
+        triC: 15, triAlpha: 37,
+        trapType: 'iso', trapA: 6, trapB: 14, trapH: 5
+      }
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return { ...structuredClone(defaultState), ...parsed, labs: { ...defaultState.labs, ...(parsed.labs || {}) } };
+      } catch (e) {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      updateProgressUI();
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-700',
+        info: 'bg-indigo-700 text-white border-indigo-800',
+        warn: 'bg-amber-600 text-white border-amber-700',
+        error: 'bg-rose-600 text-white border-rose-700'
+      };
+      const el = document.createElement('div');
+      el.className = `toast-enter px-4 py-3 rounded-xl shadow-lg border text-sm font-medium ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 2800);
+    }
+
+    function openResetModal() {
+      const m = document.getElementById('reset-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeResetModal() {
+      const m = document.getElementById('reset-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function confirmResetProgress() {
+      state = structuredClone(defaultState);
+      saveState();
+      closeResetModal();
+      renderAll();
+      showToast('Прогрес успішно скинуто', 'info');
+    }
+
+    // =========================================================================
+    // SVG DIAGRAM LIBRARY (Sharp, Clean, Labeled Vector Graphics)
+    // =========================================================================
+    const SVGs = {
+      t2: () => `<svg viewBox="0 0 260 190" class="max-w-[260px]">
+        <rect x="75" y="65" width="100" height="100" fill="#EEF2FF" stroke="#1E293B" stroke-width="2"/>
+        <line x1="25" y1="100" x2="175" y2="5" stroke="#4338CA" stroke-width="2"/>
+        <circle cx="48" cy="85.5" r="3" fill="#4338CA"/><text x="34" y="80" font-size="13" font-weight="600" fill="#4338CA">K</text>
+        <circle cx="145" cy="24" r="3" fill="#4338CA"/><text x="148" y="20" font-size="13" font-weight="600" fill="#4338CA">M</text>
+        <path d="M 75 88 A 23 23 0 0 1 56 79" fill="none" stroke="#D97706" stroke-width="2"/>
+        <text x="36" y="112" font-size="12" font-weight="700" fill="#D97706">52°</text>
+        <path d="M 98 65 A 23 23 0 0 0 94 52" fill="none" stroke="#059669" stroke-width="2"/>
+        <text x="103" y="59" font-size="12" font-weight="700" fill="#059669">?</text>
+        <text x="64" y="58" font-size="13" font-weight="700" fill="#0F172A">B</text>
+        <text x="180" y="69" font-size="13" font-weight="700" fill="#0F172A">C</text>
+        <text x="60" y="176" font-size="13" font-weight="700" fill="#0F172A">A</text>
+        <text x="180" y="176" font-size="13" font-weight="700" fill="#0F172A">D</text>
+      </svg>`,
+      t3: () => `<svg viewBox="0 0 220 190" class="max-w-[220px]">
+        <rect x="45" y="25" width="130" height="130" fill="#EEF2FF" stroke="#1E293B" stroke-width="2"/>
+        <line x1="45" y1="25" x2="175" y2="155" stroke="#64748B" stroke-width="1.5"/>
+        <line x1="45" y1="155" x2="175" y2="25" stroke="#64748B" stroke-width="1.5"/>
+        <line x1="45" y1="74" x2="110" y2="90" stroke="#4338CA" stroke-width="2.2"/>
+        <circle cx="45" cy="74" r="3" fill="#4338CA"/>
+        <circle cx="110" cy="90" r="3" fill="#0F172A"/>
+        <path d="M 45 58 A 16 16 0 0 1 60 77" fill="none" stroke="#D97706" stroke-width="1.8"/>
+        <text x="50" y="65" font-size="11" font-weight="700" fill="#D97706">105°</text>
+        <text x="27" y="78" font-size="13" font-weight="700" fill="#4338CA">M</text>
+        <text x="106" y="79" font-size="12" font-weight="700" fill="#0F172A">O</text>
+        <text x="32" y="22" font-size="13" font-weight="700">B</text><text x="180" y="22" font-size="13" font-weight="700">C</text>
+        <text x="32" y="166" font-size="13" font-weight="700">A</text><text x="180" y="166" font-size="13" font-weight="700">D</text>
+      </svg>`,
+      t5: () => `<svg viewBox="0 0 220 185" class="max-w-[220px]">
+        <rect x="45" y="25" width="130" height="130" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+        <rect x="45" y="90" width="130" height="65" fill="#EEF2FF" stroke="#4338CA" stroke-width="2"/>
+        <line x1="39" y1="57" x2="51" y2="57" stroke="#4338CA" stroke-width="1.8"/>
+        <line x1="39" y1="122" x2="51" y2="122" stroke="#4338CA" stroke-width="1.8"/>
+        <text x="26" y="94" font-size="13" font-weight="700" fill="#4338CA">K</text>
+        <text x="181" y="94" font-size="13" font-weight="700" fill="#4338CA">M</text>
+        <text x="32" y="22" font-size="13" font-weight="700">B</text><text x="180" y="22" font-size="13" font-weight="700">C</text>
+        <text x="32" y="166" font-size="13" font-weight="700">A</text><text x="180" y="166" font-size="13" font-weight="700">D</text>
+      </svg>`,
+      t7: () => `<svg viewBox="0 0 220 185" class="max-w-[220px]">
+        <rect x="45" y="25" width="130" height="130" fill="#EEF2FF" stroke="#1E293B" stroke-width="2"/>
+        <line x1="45" y1="100" x2="175" y2="25" stroke="#4338CA" stroke-width="2.2"/>
+        <circle cx="45" cy="100" r="3" fill="#4338CA"/>
+        <text x="26" y="68" font-size="13" font-weight="700" fill="#0F172A">d</text>
+        <path d="M 45 78 A 22 22 0 0 1 64 89" fill="none" stroke="#D97706" stroke-width="2"/>
+        <text x="53" y="76" font-size="12" font-weight="700" fill="#D97706">α</text>
+        <text x="26" y="106" font-size="13" font-weight="700" fill="#4338CA">K</text>
+        <text x="32" y="22" font-size="13" font-weight="700">B</text><text x="180" y="22" font-size="13" font-weight="700">C</text>
+        <text x="32" y="166" font-size="13" font-weight="700">A</text><text x="180" y="166" font-size="13" font-weight="700">D</text>
+      </svg>`,
+      t8: () => `<svg viewBox="0 0 220 185" class="max-w-[220px]">
+        <rect x="45" y="25" width="130" height="130" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+        <polygon points="45,155 110,90 110,155" fill="#CBD5E1"/>
+        <line x1="45" y1="25" x2="175" y2="155" stroke="#1E293B" stroke-width="1.6"/>
+        <line x1="45" y1="155" x2="175" y2="25" stroke="#1E293B" stroke-width="1.6"/>
+        <line x1="110" y1="90" x2="110" y2="155" stroke="#4338CA" stroke-width="2"/>
+        <line x1="77" y1="150" x2="77" y2="160" stroke="#0F172A" stroke-width="1.5"/>
+        <line x1="142" y1="150" x2="142" y2="160" stroke="#0F172A" stroke-width="1.5"/>
+        <text x="32" y="22" font-size="13" font-weight="700">B</text><text x="180" y="22" font-size="13" font-weight="700">C</text>
+        <text x="32" y="166" font-size="13" font-weight="700">A</text><text x="180" y="166" font-size="13" font-weight="700">D</text>
+      </svg>`,
+      t9: () => `<svg viewBox="0 0 240 150" class="max-w-[240px]">
+        <polygon points="40,120 190,120 190,30" fill="#EEF2FF" stroke="#1E293B" stroke-width="2"/>
+        <polyline points="178,120 178,108 190,108" fill="none" stroke="#1E293B" stroke-width="1.5"/>
+        <path d="M 190 54 A 24 24 0 0 1 170 42" fill="none" stroke="#D97706" stroke-width="1.8"/>
+        <text x="171" y="64" font-size="12" font-weight="700" fill="#D97706">β</text>
+        <text x="108" y="66" font-size="13" font-weight="700" fill="#4338CA">x</text>
+        <text x="198" y="80" font-size="13" font-weight="700" fill="#0F172A">a</text>
+        <text x="115" y="138" font-size="13" font-weight="700" fill="#059669">y</text>
+        <text x="24" y="126" font-size="13" font-weight="700">A</text><text x="195" y="126" font-size="13" font-weight="700">C</text><text x="195" y="28" font-size="13" font-weight="700">B</text>
+      </svg>`,
+      t10: () => `<svg viewBox="0 0 210 165" class="max-w-[210px]">
+        <polygon points="50,25 50,135 165,135" fill="#EEF2FF" stroke="#1E293B" stroke-width="2"/>
+        <polyline points="50,123 62,123 62,135" fill="none" stroke="#1E293B" stroke-width="1.5"/>
+        <path d="M 50 53 A 28 28 0 0 0 70 44" fill="none" stroke="#D97706" stroke-width="1.8"/>
+        <text x="58" y="65" font-size="12" font-weight="700" fill="#D97706">β</text>
+        <text x="115" y="72" font-size="13" font-weight="700" fill="#4338CA">m</text>
+        <text x="36" y="24" font-size="13" font-weight="700">B</text><text x="34" y="142" font-size="13" font-weight="700">A</text><text x="172" y="142" font-size="13" font-weight="700">C</text>
+      </svg>`,
+      t11: () => `<svg viewBox="0 0 230 155" class="max-w-[230px]">
+        <polygon points="40,125 180,125 180,35" fill="#EEF2FF" stroke="#1E293B" stroke-width="2"/>
+        <polyline points="168,125 168,113 180,113" fill="none" stroke="#1E293B" stroke-width="1.5"/>
+        <path d="M 180 61 A 26 26 0 0 1 159 49" fill="none" stroke="#D97706" stroke-width="1.8"/>
+        <text x="160" y="72" font-size="12" font-weight="700" fill="#D97706">β</text>
+        <text x="98" y="72" font-size="13" font-weight="700" fill="#4338CA">m</text>
+        <text x="24" y="132" font-size="13" font-weight="700">A</text><text x="186" y="132" font-size="13" font-weight="700">C</text><text x="186" y="34" font-size="13" font-weight="700">B</text>
+      </svg>`,
+      t12: () => `<svg viewBox="0 0 250 165" class="max-w-[250px]">
+        <polygon points="30,135 215,135 160,25" fill="#EEF2FF" stroke="#1E293B" stroke-width="2"/>
+        <line x1="160" y1="25" x2="160" y2="135" stroke="#4338CA" stroke-width="2"/>
+        <polyline points="148,135 148,123 160,123" fill="none" stroke="#1E293B" stroke-width="1.5"/>
+        <path d="M 55 135 A 25 25 0 0 0 49 119" fill="none" stroke="#D97706" stroke-width="1.8"/>
+        <text x="60" y="128" font-size="12" font-weight="700" fill="#D97706">α</text>
+        <text x="195" y="78" font-size="13" font-weight="700" fill="#0F172A">13</text>
+        <text x="184" y="152" font-size="13" font-weight="700" fill="#0F172A">5</text>
+        <text x="16" y="140" font-size="13" font-weight="700">A</text><text x="155" y="153" font-size="13" font-weight="700">M</text><text x="220" y="140" font-size="13" font-weight="700">C</text><text x="156" y="19" font-size="13" font-weight="700">B</text>
+      </svg>`,
+      t16: () => `<svg viewBox="0 0 260 130" class="max-w-[260px]">
+        <polygon points="25,105 235,105 165,35 95,35" fill="#EEF2FF" stroke="#1E293B" stroke-width="2"/>
+        <line x1="55" y1="65" x2="65" y2="75" stroke="#4338CA" stroke-width="1.8"/>
+        <line x1="205" y1="65" x2="195" y2="75" stroke="#4338CA" stroke-width="1.8"/>
+        <path d="M 55 105 A 30 30 0 0 0 47 83" fill="none" stroke="#D97706" stroke-width="1.8"/>
+        <text x="58" y="96" font-size="12" font-weight="700" fill="#D97706">28°</text>
+        <text x="86" y="28" font-size="13" font-weight="700">B</text><text x="168" y="28" font-size="13" font-weight="700">C</text>
+        <text x="10" y="112" font-size="13" font-weight="700">A</text><text x="240" y="112" font-size="13" font-weight="700">D</text>
+      </svg>`,
+      t17: () => `<svg viewBox="0 0 260 140" class="max-w-[260px]">
+        <polygon points="25,115 235,115 190,35 120,35" fill="#EEF2FF" stroke="#1E293B" stroke-width="2"/>
+        <line x1="120" y1="35" x2="165" y2="115" stroke="#4338CA" stroke-width="2"/>
+        <path d="M 55 115 A 30 30 0 0 0 49 95" fill="none" stroke="#059669" stroke-width="1.8"/>
+        <text x="59" y="106" font-size="11" font-weight="700" fill="#059669">34°</text>
+        <text x="106" y="64" font-size="11" font-weight="700" fill="#D97706">68°</text>
+        <text x="112" y="28" font-size="13" font-weight="700">B</text><text x="193" y="28" font-size="13" font-weight="700">C</text>
+        <text x="10" y="122" font-size="13" font-weight="700">A</text><text x="160" y="132" font-size="13" font-weight="700" fill="#4338CA">M</text><text x="240" y="122" font-size="13" font-weight="700">D</text>
+      </svg>`,
+      t18: () => `<svg viewBox="0 0 250 155" class="max-w-[250px]">
+        <polygon points="30,130 220,130 175,30 75,30" fill="#EEF2FF" stroke="#1E293B" stroke-width="2"/>
+        <line x1="30" y1="130" x2="175" y2="30" stroke="#4338CA" stroke-width="2"/>
+        <text x="52" y="96" font-size="11" font-weight="700" fill="#D97706">25°</text>
+        <text x="150" y="62" font-size="11" font-weight="700" fill="#059669">45°</text>
+        <text x="66" y="24" font-size="13" font-weight="700">B</text><text x="178" y="24" font-size="13" font-weight="700">C</text>
+        <text x="15" y="135" font-size="13" font-weight="700">A</text><text x="225" y="135" font-size="13" font-weight="700">D</text>
+      </svg>`,
+      t20: () => `<svg viewBox="0 0 250 155" class="max-w-[250px]">
+        <polygon points="30,130 220,130 180,30 75,30" fill="#EEF2FF" stroke="#1E293B" stroke-width="2"/>
+        <line x1="75" y1="30" x2="75" y2="130" stroke="#059669" stroke-width="2"/>
+        <line x1="30" y1="130" x2="180" y2="30" stroke="#4338CA" stroke-width="2"/>
+        <polyline points="75,118 87,118 87,130" fill="none" stroke="#1E293B" stroke-width="1.5"/>
+        <text x="120" y="23" font-size="12" font-weight="700">18</text>
+        <text x="48" y="112" font-size="12" font-weight="700" fill="#4338CA">8</text>
+        <text x="125" y="72" font-size="12" font-weight="700" fill="#4338CA">24</text>
+        <text x="65" y="24" font-size="13" font-weight="700">B</text><text x="184" y="24" font-size="13" font-weight="700">C</text>
+        <text x="15" y="136" font-size="13" font-weight="700">A</text><text x="70" y="148" font-size="13" font-weight="700" fill="#059669">M</text><text x="225" y="136" font-size="13" font-weight="700">D</text>
+      </svg>`,
+      t21: () => `<svg viewBox="0 0 260 130" class="max-w-[260px]">
+        <polygon points="25,100 235,100 170,35 90,35" fill="#EEF2FF" stroke="#1E293B" stroke-width="2"/>
+        <line x1="25" y1="100" x2="170" y2="35" stroke="#4338CA" stroke-width="2" stroke-dasharray="5,4"/>
+        <text x="28" y="65" font-size="12" font-weight="700">2√3</text>
+        <text x="58" y="92" font-size="11" font-weight="700" fill="#D97706">30°</text>
+        <text x="126" y="118" font-size="12" font-weight="700">8</text>
+      </svg>`,
+      t22: () => `<svg viewBox="0 0 260 140" class="max-w-[260px]">
+        <polygon points="25,115 235,115 170,35 90,35" fill="#EEF2FF" stroke="#1E293B" stroke-width="2"/>
+        <line x1="170" y1="35" x2="170" y2="115" stroke="#059669" stroke-width="2"/>
+        <line x1="25" y1="115" x2="170" y2="35" stroke="#4338CA" stroke-width="2"/>
+        <polyline points="170,103 182,103 182,115" fill="none" stroke="#1E293B" stroke-width="1.5"/>
+        <text x="90" y="132" font-size="11" font-weight="600">AK = 16</text>
+        <text x="184" y="132" font-size="11" font-weight="600">KD = 9</text>
+        <text x="80" y="28" font-size="13" font-weight="700">B</text><text x="173" y="28" font-size="13" font-weight="700">C</text>
+        <text x="10" y="122" font-size="13" font-weight="700">A</text><text x="165" y="132" font-size="13" font-weight="700" fill="#059669">K</text><text x="240" y="122" font-size="13" font-weight="700">D</text>
+      </svg>`,
+      t23: () => `<svg viewBox="0 0 260 135" class="max-w-[260px]">
+        <polygon points="25,110 235,110 182,30 78,30" fill="#EEF2FF" stroke="#1E293B" stroke-width="2"/>
+        <line x1="78" y1="30" x2="130" y2="110" stroke="#4338CA" stroke-width="2"/>
+        <line x1="182" y1="30" x2="130" y2="110" stroke="#4338CA" stroke-width="2"/>
+        <text x="50" y="102" font-size="11" font-weight="700" fill="#D97706">β</text>
+        <text x="178" y="126" font-size="11" font-weight="700">8</text>
+        <text x="68" y="24" font-size="13" font-weight="700">B</text><text x="185" y="24" font-size="13" font-weight="700">C</text>
+        <text x="10" y="116" font-size="13" font-weight="700">A</text><text x="125" y="128" font-size="13" font-weight="700" fill="#4338CA">K</text><text x="240" y="116" font-size="13" font-weight="700">D</text>
+      </svg>`,
+      t24: () => `<svg viewBox="0 0 270 120" class="max-w-[270px]">
+        <polygon points="20,95 250,95 178,35 92,35" fill="#EEF2FF" stroke="#1E293B" stroke-width="2"/>
+        <line x1="92" y1="35" x2="135" y2="95" stroke="#4338CA" stroke-width="2"/>
+        <text x="102" y="88" font-size="11" font-weight="700" fill="#D97706">45°</text>
+        <text x="82" y="28" font-size="13" font-weight="700">B</text><text x="181" y="28" font-size="13" font-weight="700">C</text>
+        <text x="6" y="100" font-size="13" font-weight="700">A</text><text x="130" y="112" font-size="13" font-weight="700" fill="#4338CA">O</text><text x="255" y="100" font-size="13" font-weight="700">D</text>
+      </svg>`,
+      t25: () => `<svg viewBox="0 0 200 180" class="max-w-[200px]">
+        <polygon points="55,25 130,25 155,155 55,155" fill="#E2E8F0" stroke="#1E293B" stroke-width="2"/>
+        <polyline points="55,143 67,143 67,155" fill="none" stroke="#1E293B" stroke-width="1.5"/>
+        <text x="78" y="18" font-size="12" font-weight="700">27 м</text>
+        <text x="88" y="172" font-size="12" font-weight="700">33 м</text>
+        <text x="10" y="94" font-size="12" font-weight="700" fill="#4338CA">120 м</text>
+      </svg>`,
+      m1: () => `<svg viewBox="0 0 210 180" class="max-w-[210px]">
+        <rect x="40" y="25" width="130" height="130" fill="#EEF2FF" stroke="#1E293B" stroke-width="2"/>
+        <line x1="115" y1="25" x2="65" y2="155" stroke="#4338CA" stroke-width="2"/>
+        <line x1="115" y1="25" x2="170" y2="155" stroke="#4338CA" stroke-width="2"/>
+        <text x="110" y="18" font-size="12" font-weight="700" fill="#4338CA">M</text>
+        <text x="136" y="18" font-size="11" font-weight="600">10</text>
+        <text x="48" y="172" font-size="11" font-weight="600">4</text>
+        <text x="61" y="172" font-size="12" font-weight="700" fill="#4338CA">K</text>
+        <text x="27" y="22" font-size="12" font-weight="700">B</text><text x="174" y="22" font-size="12" font-weight="700">C</text>
+        <text x="27" y="164" font-size="12" font-weight="700">A</text><text x="174" y="164" font-size="12" font-weight="700">D</text>
+      </svg>`,
+      m2: () => `<svg viewBox="0 0 210 180" class="max-w-[210px]">
+        <rect x="40" y="25" width="130" height="130" fill="#EEF2FF" stroke="#1E293B" stroke-width="2"/>
+        <line x1="40" y1="90" x2="170" y2="25" stroke="#4338CA" stroke-width="2"/>
+        <line x1="40" y1="90" x2="72" y2="155" stroke="#4338CA" stroke-width="2"/>
+        <line x1="72" y1="155" x2="170" y2="25" stroke="#059669" stroke-width="2"/>
+        <text x="23" y="94" font-size="12" font-weight="700" fill="#4338CA">K</text>
+        <text x="67" y="172" font-size="12" font-weight="700" fill="#4338CA">M</text>
+        <text x="27" y="22" font-size="12" font-weight="700">B</text><text x="174" y="22" font-size="12" font-weight="700">C</text>
+        <text x="27" y="164" font-size="12" font-weight="700">A</text><text x="174" y="164" font-size="12" font-weight="700">D</text>
+      </svg>`,
+      m3: () => `<svg viewBox="0 0 240 135" class="max-w-[240px]">
+        <polygon points="35,20 35,110 215,110" fill="#EEF2FF" stroke="#1E293B" stroke-width="2"/>
+        <line x1="35" y1="110" x2="71" y2="38" stroke="#4338CA" stroke-width="2"/>
+        <text x="42" y="42" font-size="11" font-weight="700" fill="#D97706">α</text>
+        <text x="18" y="68" font-size="12" font-weight="700">a</text>
+        <text x="74" y="34" font-size="12" font-weight="700" fill="#4338CA">K</text>
+        <text x="21" y="18" font-size="12" font-weight="700">A</text><text x="21" y="116" font-size="12" font-weight="700">C</text><text x="220" y="116" font-size="12" font-weight="700">B</text>
+      </svg>`,
+      m4: () => `<svg viewBox="0 0 210 180" class="max-w-[210px]">
+        <rect x="40" y="25" width="130" height="130" fill="#EEF2FF" stroke="#1E293B" stroke-width="2"/>
+        <line x1="40" y1="90" x2="170" y2="90" stroke="#059669" stroke-width="2"/>
+        <line x1="40" y1="155" x2="138" y2="25" stroke="#4338CA" stroke-width="2"/>
+        <circle cx="89" cy="90" r="3" fill="#4338CA"/>
+        <text x="23" y="94" font-size="12" font-weight="700">N</text><text x="175" y="94" font-size="12" font-weight="700">P</text>
+        <text x="86" y="108" font-size="12" font-weight="700" fill="#4338CA">M</text>
+        <text x="134" y="18" font-size="12" font-weight="700" fill="#4338CA">K</text>
+        <text x="27" y="22" font-size="12" font-weight="700">B</text><text x="174" y="22" font-size="12" font-weight="700">C</text>
+        <text x="27" y="164" font-size="12" font-weight="700">A</text><text x="174" y="164" font-size="12" font-weight="700">D</text>
+      </svg>`,
+      m5: () => `<svg viewBox="0 0 180 185" class="max-w-[180px]">
+        <rect x="45" y="95" width="80" height="80" fill="#EEF2FF" stroke="#1E293B" stroke-width="2"/>
+        <polygon points="45,95 125,95 45,15" fill="#F1F5F9" stroke="#4338CA" stroke-width="2"/>
+        <text x="30" y="16" font-size="12" font-weight="700" fill="#4338CA">K</text>
+        <text x="29" y="98" font-size="12" font-weight="700">B</text><text x="131" y="98" font-size="12" font-weight="700">C</text>
+        <text x="29" y="178" font-size="12" font-weight="700">A</text><text x="131" y="178" font-size="12" font-weight="700">D</text>
+      </svg>`,
+      m6: () => `<svg viewBox="0 0 210 165" class="max-w-[210px]">
+        <polygon points="35,140 175,140 140,30 70,30" fill="#EEF2FF" stroke="#1E293B" stroke-width="2"/>
+        <line x1="35" y1="140" x2="140" y2="30" stroke="#4338CA" stroke-width="2"/>
+        <text x="60" y="24" font-size="12" font-weight="700">B</text><text x="143" y="24" font-size="12" font-weight="700">C</text>
+        <text x="20" y="146" font-size="12" font-weight="700">A</text><text x="180" y="146" font-size="12" font-weight="700">D</text>
+      </svg>`,
+      p5: () => `<svg viewBox="0 0 260 155" class="max-w-[260px]">
+        <polygon points="20,78 130,22 240,78 130,134" fill="#EEF2FF" stroke="#1E293B" stroke-width="2"/>
+        <circle cx="130" cy="78" r="49" fill="none" stroke="#4338CA" stroke-width="2"/>
+        <circle cx="130" cy="78" r="3" fill="#0F172A"/>
+        <line x1="130" y1="78" x2="130" y2="22" stroke="#059669" stroke-width="2"/>
+        <line x1="107" y1="33" x2="107" y2="123" stroke="#D97706" stroke-width="2"/>
+        <text x="48" y="82" font-size="11" font-weight="700" fill="#D97706">60°</text>
+        <text x="135" y="75" font-size="12" font-weight="700">O</text>
+        <text x="98" y="26" font-size="12" font-weight="700" fill="#D97706">K</text>
+        <text x="98" y="138" font-size="12" font-weight="700" fill="#D97706">M</text>
+        <text x="4" y="82" font-size="12" font-weight="700">A</text><text x="126" y="16" font-size="12" font-weight="700">B</text>
+        <text x="245" y="82" font-size="12" font-weight="700">C</text><text x="126" y="149" font-size="12" font-weight="700">D</text>
+      </svg>`,
+      p6: () => `<svg viewBox="0 0 260 140" class="max-w-[260px]">
+        <polygon points="30,115 190,115 235,35 75,35" fill="#EEF2FF" stroke="#1E293B" stroke-width="2"/>
+        <path d="M 30 115 A 80 80 0 0 1 190 115" fill="none" stroke="#4338CA" stroke-width="2"/>
+        <line x1="110" y1="115" x2="110" y2="35" stroke="#059669" stroke-width="1.8" stroke-dasharray="4,3"/>
+        <circle cx="110" cy="35" r="3" fill="#4338CA"/><circle cx="110" cy="115" r="3" fill="#0F172A"/>
+        <text x="106" y="26" font-size="12" font-weight="700" fill="#4338CA">M</text>
+        <text x="106" y="132" font-size="12" font-weight="700">O</text>
+        <text x="16" y="120" font-size="12" font-weight="700">A</text><text x="195" y="120" font-size="12" font-weight="700">D</text>
+        <text x="62" y="28" font-size="12" font-weight="700">B</text><text x="239" y="34" font-size="12" font-weight="700">C</text>
+      </svg>`,
+      p8: () => `<svg viewBox="0 0 250 145" class="max-w-[250px]">
+        <polygon points="30,120 220,120 155,30 30,30" fill="#EEF2FF" stroke="#1E293B" stroke-width="2"/>
+        <line x1="30" y1="30" x2="220" y2="120" stroke="#4338CA" stroke-width="2"/>
+        <polyline points="30,108 42,108 42,120" fill="none" stroke="#1E293B" stroke-width="1.5"/>
+        <text x="155" y="110" font-size="11" font-weight="700" fill="#D97706">30°</text>
+        <text x="16" y="28" font-size="12" font-weight="700">B</text><text x="160" y="28" font-size="12" font-weight="700">C</text>
+        <text x="16" y="126" font-size="12" font-weight="700">A</text><text x="225" y="126" font-size="12" font-weight="700">D</text>
+      </svg>`,
+      p9: () => `<svg viewBox="0 0 250 150" class="max-w-[250px]">
+        <polygon points="25,130 225,130 160,30 90,30" fill="#EEF2FF" stroke="#1E293B" stroke-width="2"/>
+        <rect x="90" y="30" width="70" height="50" fill="#FFFFFF" stroke="#4338CA" stroke-width="2"/>
+        <text x="80" y="24" font-size="12" font-weight="700">B</text><text x="163" y="24" font-size="12" font-weight="700">C</text>
+        <text x="82" y="96" font-size="12" font-weight="700" fill="#4338CA">K</text><text x="158" y="96" font-size="12" font-weight="700" fill="#4338CA">M</text>
+        <text x="10" y="136" font-size="12" font-weight="700">A</text><text x="230" y="136" font-size="12" font-weight="700">D</text>
+      </svg>`
+    };
+
+    // =========================================================================
+    // DATA: 30 NMT TESTS
+    // =========================================================================
+    const TESTS = [
+      { id: 1, cat: 'Квадрат', q: 'Які з наведених тверджень є правильними?<br><b>I.</b> Діагональ квадрата ділить його на два рівні трикутники.<br><b>II.</b> Діагоналі квадрата взаємно перпендикулярні.<br><b>III.</b> Відстані від точки перетину діагоналей квадрата до його вершин рівні.', opts: ['лише I', 'лише II', 'лише III', 'лише I та II', 'I, II та III'], ans: 'Д', sol: 'Усі три твердження є базовими властивостями квадрата: діагональ ділить його на два рівні прямокутні трикутники; діагоналі перпендикулярні й точкою перетину діляться навпіл та є рівними.' },
+      { id: 2, cat: 'Квадрат', svg: 't2', q: 'Квадрат ABCD та пряма KM, що проходить через точку B, лежать в одній площині. Визначте градусну міру кута CBM, якщо ∠ABK = 52°.', opts: ['32°', '48°', '42°', '38°', '36°'], ans: 'Г', sol: '∠KBM — розгорнутий (180°), а ∠ABC = 90°. Тому ∠CBM = 180° − 90° − 52° = 38°.' },
+      { id: 3, cat: 'Квадрат', svg: 't3', q: 'Діагоналі AC і BD квадрата ABCD перетинаються в точці O. На стороні AB вибрано точку M так, що ∠BMO = 105°. Знайдіть градусну міру кута AOM.', opts: ['60°', '65°', '70°', '75°', '50°'], ans: 'А', sol: 'Діагональ BD є бісектрисою ∠ABC, тому ∠MBO = 45°. У △BMO: ∠BOM = 180° − 45° − 105° = 30°. Оскільки AC ⊥ BD, то ∠AOB = 90°, звідки ∠AOM = 90° − 30° = 60°.' },
+      { id: 4, cat: 'Квадрат', q: 'Сума двох паралельних сторін квадрата дорівнює 16 см. Знайдіть площу цього квадрата.', opts: ['256 см²', '16 см²', '64 см²', '8 см²', '32 см²'], ans: 'В', sol: 'Паралельні сторони квадрата рівні: 2a = 16 см ⇒ a = 8 см. Площа S = a² = 8² = 64 см².' },
+      { id: 5, cat: 'Квадрат', svg: 't5', q: 'Точки K та M — середини сторін AB та CD квадрата ABCD відповідно. Визначте периметр чотирикутника AKMD, якщо периметр заданого квадрата дорівнює 72 см.', opts: ['36 см', '42 см', '48 см', '54 см', '60 см'], ans: 'Г', sol: 'Сторона квадрата a = 72 / 4 = 18 см. Тоді AK = MD = 9 см, AD = KM = 18 см. Периметр AKMD = 9 + 18 + 9 + 18 = 54 см.' },
+      { id: 6, cat: 'Квадрат', q: 'На діагоналі AC квадрата ABCD задано точку, відстань від якої до сторін AB і BC дорівнює 2 см і 6 см відповідно. Визначте периметр квадрата ABCD.', opts: ['16 см', '24 см', '32 см', '48 см', '64 см'], ans: 'В', sol: 'Проєкції цих відстаней складають сторону квадрата: a = 2 + 6 = 8 см. Периметр P = 4a = 4 · 8 = 32 см.' },
+      { id: 7, cat: 'Квадрат', svg: 't7', q: 'У квадраті ABCD на стороні AB вибрано точку K так, що BK = d, ∠BKC = α. Визначте периметр чотирикутника AKCD.', opts: ['d(3/tg α + cos α − 1)', 'd(3 tg α + cos α − 1)', 'd(3/tg α + 1/cos α − 1)', 'd(3/tg α + 1/sin α − 1)', 'd(3 tg α + 1/cos α − 1)'], ans: 'Д', sol: 'З прямокутного △BKC: BC = d·tg α (це сторона квадрата a), KC = d / cos α. Тоді AK = a − d = d·tg α − d. Периметр AKCD = AK + KC + CD + AD = (d·tg α − d) + d/cos α + 2d·tg α = d(3 tg α + 1/cos α − 1).' },
+      { id: 8, cat: 'Квадрат', svg: 't8', q: 'Площа зафарбованої частини квадрата (прямокутного трикутника, що становить 1/8 квадрата) дорівнює 12 см². Визначте площу квадрата.', opts: ['96 см²', '72 см²', '48 см²', '108 см²', '144 см²'], ans: 'А', sol: 'Діагоналі ділять квадрат на 4 рівні трикутники, а перпендикуляр до сторони AD ділить нижній навпіл. Отже, зафарбовано 1/8 частину квадрата. S = 12 · 8 = 96 см².' },
+      { id: 9, cat: 'Прямокутний трикутник', svg: 't9', q: 'Укажіть неправильну рівність для прямокутного трикутника ABC (∠C = 90°, ∠B = β, BC = a, AC = y, AB = x).', opts: ['x = a / cos β', 'y = a / tg β', 'y = a · tg β', '∠A = 90° − β'], ans: 'Б', sol: 'Для кута β катет a — прилеглий, а y — протилежний. За означенням tg β = y / a ⇒ y = a · tg β. Отже, твердження Б є хибним.' },
+      { id: 10, cat: 'Прямокутний трикутник', svg: 't10', q: 'На рисунку зображено прямокутний △ABC (∠A = 90°, BC = m, ∠B = β). Знайдіть довжину відрізка AB.', opts: ['m · cos β', 'm / sin β', 'm · sin β', 'm / cos β', 'm · tg β'], ans: 'А', sol: 'Катет AB є прилеглим до кута β, гіпотенуза BC = m. Отже, AB = m · cos β.' },
+      { id: 11, cat: 'Прямокутний трикутник', svg: 't11', q: 'У прямокутному △ABC (∠C = 90°, AB = m, ∠B = β) знайдіть катет AC.', opts: ['m / tg β', 'm · sin β', 'm · cos β', 'm / cos β', 'm · tg β'], ans: 'Б', sol: 'Катет AC є протилежним до кута β, гіпотенуза m. Тому AC = m · sin β.' },
+      { id: 12, cat: 'Прямокутний трикутник', svg: 't12', q: 'У △ABC проведено висоту BM. ∠A = α, BC = 13, CM = 5. Знайдіть довжину відрізка AB.', opts: ['12 / sin α', '12 · tg α', '12 · sin α', '12 · cos α', '12 / cos α'], ans: 'А', sol: 'З △BMC за теоремою Піфагора: BM = √(13² − 5²) = √144 = 12. З △ABM: sin α = BM / AB ⇒ AB = 12 / sin α.' },
+      { id: 13, cat: 'Трапеція', q: 'Які з наведених тверджень є правильними?<br><b>I.</b> Бічні сторони будь-якої трапеції паралельні.<br><b>II.</b> Сума кутів, прилеглих до бічної сторони будь-якої трапеції, дорівнює 180°.<br><b>III.</b> Сума протилежних кутів будь-якої трапеції дорівнює 180°.', opts: ['лише I', 'лише II', 'лише I й II', 'лише II й III', 'I, II й III'], ans: 'Б', sol: 'Паралельні лише основи (I хибне). Сума протилежних кутів 180° лише в рівнобічної трапеції (III хибне). Сума кутів при бічній стороні завжди 180° (II правильне).' },
+      { id: 14, cat: 'Трапеція', q: 'Які з наведених тверджень є правильними?<br><b>I.</b> Півсума довжин бічних сторін будь-якої трапеції дорівнює її середній лінії.<br><b>II.</b> Діагональ будь-якої трапеції ділить її на 2 рівні трикутники.<br><b>III.</b> Середня лінія будь-якої трапеції ділить її висоту навпіл.', opts: ['лише I та II', 'лише II та III', 'лише III', 'лише I та III', 'I, II та III'], ans: 'В', sol: 'Середня лінія дорівнює півсумі основ, а не бічних сторін (I хибне). Трикутники не рівні (II хибне). За теоремою Фалеса середня лінія ділить висоту навпіл (III правильне).' },
+      { id: 15, cat: 'Трапеція', q: 'Які з наведених тверджень є правильними?<br><b>I.</b> Існує трапеція, у якої одна з бічних сторін перпендикулярна до її основ.<br><b>II.</b> Існує трапеція, у якої суми протилежних сторін рівні.<br><b>III.</b> Існує трапеція, у якої суми протилежних кутів рівні.', opts: ['лише I', 'лише II', 'лише III', 'лише II та III', 'I, II та III'], ans: 'Д', sol: 'I — прямокутна трапеція. II — описана трапеція. III — рівнобічна трапеція (сума протилежних кутів 180°). Усі три існують!' },
+      { id: 16, cat: 'Трапеція', svg: 't16', q: 'На рисунку зображено рівнобічну трапецію ABCD (BC ∥ AD), ∠DAB = 28°. Знайдіть градусну міру кута BCD.', opts: ['62°', '162°', '118°', '142°', '152°'], ans: 'Д', sol: 'У рівнобічній трапеції ∠D = ∠A = 28°. Сума кутів при бічній стороні: ∠BCD + ∠D = 180° ⇒ ∠BCD = 180° − 28° = 152°.' },
+      { id: 17, cat: 'Трапеція', svg: 't17', q: 'Пряма BM паралельна бічній стороні CD трапеції ABCD. ∠A = 34°, ∠ABM = 68°. Знайдіть кут D трапеції.', opts: ['34°', '58°', '68°', '78°', '86°'], ans: 'Г', sol: 'З △ABM: ∠AMB = 180° − 34° − 68° = 78°. Оскільки BM ∥ CD, відповідні кути рівні: ∠D = ∠AMB = 78°.' },
+      { id: 18, cat: 'Трапеція', svg: 't18', q: 'У рівнобічній трапеції ABCD (BC ∥ AD) визначте ∠ABC, якщо ∠BAC = 25°, ∠ACD = 45°.', opts: ['100°', '95°', '90°', '110°', '105°'], ans: 'А', sol: 'Нехай ∠CAD = x. У рівнобічній трапеції ∠D = ∠A = 25° + x. У △ACD: x + 45° + (25° + x) = 180° ⇒ 2x = 110° ⇒ x = 55°. Тоді ∠A = 80°, а ∠ABC = 180° − 80° = 100°.' },
+      { id: 19, cat: 'Трапеція', q: 'Довжини сторін трапеції ABCD (AD ∥ BC) задовольняють співвідношення AB:BC:CD:AD = 2:3:4:7. Точки K і M — середини сторін AB і CD. Обчисліть P(AKMD), якщо P(ABCD) = 80 см.', opts: ['75 см', '70 см', '40 см', '60 см', '55 см'], ans: 'А', sol: 'Сума частин: 2+3+4+7 = 16x = 80 ⇒ x = 5 см. Сторони: AB = 10, BC = 15, CD = 20, AD = 35. Середня лінія KM = (15+35)/2 = 25. P(AKMD) = 5 + 25 + 10 + 35 = 75 см.' },
+      { id: 20, cat: 'Трапеція', svg: 't20', q: 'Діагональ AC і висота BM трапеції ABCD перетинаються в точці O. Визначте довжину AM, якщо BC = 18 см, AO = 8 см, OC = 24 см.', opts: ['10⅔ см', '4 см', '6 см', '8 см', '12 см'], ans: 'В', sol: '△BOC ∼ △MOA за двома кутами (вертикальні та внутрішні різносторонні). Отже, AM / BC = AO / OC ⇒ AM = 18 · 8 / 24 = 6 см.' },
+      { id: 21, cat: 'Трапеція', svg: 't21', q: 'Рівнобічна трапеція має бічну сторону 2√3, більшу основу 8 та гострий кут 30°. Визначте довжину діагоналі.', opts: ['√28', '√52', '√(76+16√3)', '√(76−16√3)', '√124'], ans: 'А', sol: 'Висота h = 2√3 · sin 30° = √3. Проєкція бічної сторони: 2√3 · cos 30° = 3. Проєкція діагоналі на більшу основу: 8 − 3 = 5. За т. Піфагора d = √(5² + (√3)²) = √(25 + 3) = √28.' },
+      { id: 22, cat: 'Трапеція', svg: 't22', q: 'У рівнобічній трапеції ABCD проведено висоту CK так, що AK = 16 см, KD = 9 см. Діагональ AC ⊥ CD. Визначте площу трапеції.', opts: ['384 см²', '288 см²', '240 см²', '144 см²', '192 см²'], ans: 'Д', sol: 'У прямокутному △ACD висота CK = √(AK · KD) = √(16 · 9) = 12 см. У рівнобічній трапеції відрізок AK дорівнює середній лінії m = 16 см. Отже, S = m · h = 16 · 12 = 192 см².' },
+      { id: 23, cat: 'Трапеція', svg: 't23', q: 'На більшій основі AD рівнобічної трапеції ABCD вибрано K так, що BK ∥ CD, CK ∥ AB. KD = 8, ∠BAD = β. Знайдіть площу трапеції.', opts: ['12 · tg β', '48 / tg β', '48 · tg β', '12 · sin β', '12 / tg β'], ans: 'В', sol: 'AKCD та ABCK — паралелограми, тому BC = AK = KD = 8, AD = 16. Середня лінія m = (8+16)/2 = 12. Висота рівнобедреного △KCD (основа 8, кути при основі β): h = 4 · tg β. Площа S = 12 · 4 · tg β = 48 · tg β.' },
+      { id: 24, cat: 'Трапеція', svg: 't24', q: 'У рівнобічній трапеції ABCD точка O є серединою основи AD, ∠AOB = 45°, AD:BC = 5:2, AD = b. Визначте площу трапеції ABCD.', opts: ['(7/50)b²', '(7/25)b²', '(7√2/50)b²', 'b²/14', '4b²/25'], ans: 'А', sol: 'AD = b, BC = 0,4b, AO = 0,5b. Проєкція бічної сторони AH = (b − 0,4b)/2 = 0,3b. Тоді HO = AO − AH = 0,2b. Оскільки ∠AOB = 45°, то висота h = BH = HO = 0,2b. S = ((b + 0,4b)/2) · 0,2b = 0,7b · 0,2b = 0,14b² = (7/50)b².' },
+      { id: 25, cat: 'Трапеція', svg: 't25', q: 'Господарю потрібно зорати город у формі прямокутної трапеції (основи 27 м і 33 м, висота 120 м). Оранка 100 м² коштує 8 грн. Скільки грн коштує оранка всього городу?', opts: ['144 грн', '450 грн', '576 грн', '288 грн', '360 грн'], ans: 'Г', sol: 'S = ((27 + 33)/2) · 120 = 30 · 120 = 3600 м². Вартість = (3600 / 100) · 8 = 36 · 8 = 288 грн.' },
+      { id: 26, cat: 'Кола й твердження', q: 'Які з наведених тверджень є правильними?<br><b>I.</b> Якщо в трапецію можна вписати коло, то центр цього кола лежить на середній лінії.<br><b>II.</b> Якщо в трапецію можна вписати коло, то центр збігається з точкою перетину діагоналей.<br><b>III.</b> Якщо навколо трапеції можна описати коло, то його центр обов’язково лежить на більшій основі.', opts: ['лише I та II', 'лише I', 'лише I та III', 'лише II та III', 'I, II та III'], ans: 'Б', sol: 'Центр вписаного кола рівновіддалений від основ, тому лежить на середній лінії (I — правильно). II та III у загальному випадку хибні.' },
+      { id: 27, cat: 'Кола й твердження', q: 'Які з наведених тверджень є правильними?<br><b>I.</b> Навколо довільного ромба завжди можна описати коло.<br><b>II.</b> Навколо довільної трапеції завжди можна описати коло.<br><b>III.</b> Навколо довільного прямокутника завжди можна описати коло.', opts: ['лише I та II', 'лише I', 'лише III', 'I, II та III', 'лише II та III'], ans: 'В', sol: 'Коло можна описати лише навколо прямокутника (сума протилежних кутів 180°). Навколо нерівнобічної трапеції та ромба (не квадрата) — не можна.' },
+      { id: 28, cat: 'Кола й твердження', q: 'Які з наведених тверджень є правильними?<br><b>I.</b> У будь-яку рівнобічну трапецію можна вписати коло.<br><b>II.</b> Довжина радіуса вписаного в ромб кола дорівнює половині його висоти.<br><b>III.</b> Навколо будь-якої рівнобічної трапеції можна описати коло.', opts: ['лише II', 'лише III', 'лише I та II', 'лише II та III', 'I, II та III'], ans: 'Г', sol: 'Вписати коло можна лише коли AB + CD = AD + BC (I хибне). II та III — правильні.' },
+      { id: 29, cat: 'Кола й твердження', q: 'Які твердження є правильними?<br><b>I.</b> Протилежні кути ромба рівні.<br><b>II.</b> Діагоналі ромба взаємно перпендикулярні.<br><b>III.</b> У будь-який ромб можна вписати коло.', opts: ['лише I та II', 'лише I та III', 'лише II та III', 'лише II', 'I, II та III'], ans: 'Д', sol: 'Усі три твердження є істинними властивостями ромба.' },
+      { id: 30, cat: 'Кола й твердження', q: 'Укажіть ХИБНЕ твердження.', opts: ['Якщо в чотирикутнику кожна сторона дорівнює протилежній, це паралелограм.', 'Якщо всі кути чотирикутника рівні, це прямокутник.', 'Діагоналі прямокутника рівні.', 'Діагоналі прямокутника є бісектрисами його кутів.', 'Діагоналі ромба взаємно перпендикулярні.'], ans: 'Г', sol: 'Діагоналі є бісектрисами кутів у ромба (і квадрата), а не в довільного прямокутника.' }
+    ];
+
+    // =========================================================================
+    // DATA: 8 MATCHING TASKS
+    // =========================================================================
+    const MATCHING = [
+      {
+        id: 'm1', title: '1. Квадрат ABCD (AK = 4 см, MC = 10 см, KM = DM)', svg: 'm1',
+        rows: ['довжина сторони квадрата ABCD', 'довжина відрізка DM', 'відстань від середини відрізка DM до прямої AB'],
+        opts: ['24 см', '25 см', '19 см', '18 см', '26 см'],
+        ans: { 1: 'А', 2: 'Д', 3: 'В' },
+        sol: 'Нехай сторона квадрата x. У △KMD висота MH падає на середину KD. KD = x − 4, HD = (x−4)/2 = MC = 10 ⇒ x − 4 = 20 ⇒ x = 24 см (А). DM = √(24² + 10²) = √676 = 26 см (Д). Середина DM віддалена від CD на 5 см, отже від AB на 24 − 5 = 19 см (В).'
+      },
+      {
+        id: 'm2', title: '2. Квадрат ABCD (P = 64 см, ∠CKM = 90°, BK = KA)', svg: 'm2',
+        rows: ['сторона квадрата ABCD', 'довжина CK', 'довжина CM'],
+        opts: ['8', '8√5', '16', '12√5', '20'],
+        ans: { 1: 'В', 2: 'Б', 3: 'Д' },
+        sol: 'a = 64/4 = 16 (В). BK = KA = 8. CK = √(16² + 8²) = √320 = 8√5 (Б). △KBC ∼ △MAK ⇒ AM = 8·8/16 = 4. MD = 12, CM = √(16² + 12²) = 20 (Д).'
+      },
+      {
+        id: 'm3', title: '3. Прямокутний △ABC (∠C = 90°, ∠A = α, AC = a, CK ⊥ AB)', svg: 'm3',
+        rows: ['AB', 'CB', 'CK', 'BK'],
+        opts: ['a / cos α', 'a · sin α · tg α', 'a / sin α', 'a · sin α', 'a · tg α'],
+        ans: { 1: 'А', 2: 'Д', 3: 'Г', 4: 'Б' },
+        sol: 'AB = a/cos α (А); CB = a·tg α (Д); CK = a·sin α (Г); у △CKB: ∠B = 90°−α ⇒ ∠KCB = α ⇒ BK = CB·sin α = a·sin α·tg α (Б).'
+      },
+      {
+        id: 'm4', title: '4. Квадрат ABCD (KC = 4 см, M — середина AK, NP ∥ BC, NM = 6 см)', svg: 'm4',
+        rows: ['AB', 'MP', 'AK'],
+        opts: ['10', '12', '16', '20', '24'],
+        ans: { 1: 'В', 2: 'А', 3: 'Г' },
+        sol: 'NM — середня лінія △ABK ⇒ BK = 2·6 = 12 см. Сторона BC = BK + KC = 12 + 4 = 16 см = AB (В). MP = 16 − 6 = 10 см (А). AK = √(16² + 12²) = 20 см (Г).'
+      },
+      {
+        id: 'm5', title: '5. Трапеція AKCD = квадрат ABCD + △BKC (P(ABCD) = 24 см, m = 10 см)', svg: 'm5',
+        rows: ['Довжина відрізка BK', 'Довжина відрізка KC', 'Відстань між центрами описаних кіл навколо ABCD і △BKC'],
+        opts: ['8 см', '7 см', '6 см', '10 см', '12 см'],
+        ans: { 1: 'А', 2: 'Г', 3: 'Б' },
+        sol: 'a = 24/4 = 6 см (AD = CD = BC = 6). m = (6 + AK)/2 = 10 ⇒ AK = 14 ⇒ BK = 14 − 6 = 8 см (А). KC = √(6² + 8²) = 10 см (Г). Центри кіл: (3; 3) і середина KC (3; 10), відстань = 10 − 3 = 7 см (Б).'
+      },
+      {
+        id: 'm6', title: '6. Рівнобічна трапеція ABCD (AD = 8 см, BC = 4 см, AC = 10 см) — проєкції', svg: 'm6',
+        rows: ['проєкція відрізка BC на пряму AD', 'проєкція відрізка CD на пряму AD', 'проєкція відрізка AC на пряму AD', 'проєкція відрізка AD на пряму AC'],
+        opts: ['2 см', '4 см', '4,8 см', '5,6 см', '6 см'],
+        ans: { 1: 'Б', 2: 'А', 3: 'Д', 4: 'В' },
+        sol: 'Проєкція BC = BC = 4 см (Б). Проєкція CD = (8−4)/2 = 2 см (А). Проєкція AC = 8 − 2 = 6 см (Д). cos ∠CAD = 6/10 = 0,6 ⇒ проєкція AD на AC = 8 · 0,6 = 4,8 см (В).'
+      },
+      {
+        id: 'm7', title: '7. Описана прямокутна трапеція ABCD (AD ∥ BC, AD > BC, CD = 10, r = 4)', svg: null,
+        rows: ['довжина сторони AB', 'довжина проєкції сторони CD на пряму AD', 'довжина основи AD', 'довжина середньої лінії трапеції ABCD'],
+        opts: ['6', '8', '9', '12', '18'],
+        ans: { 1: 'Б', 2: 'А', 3: 'Г', 4: 'В' },
+        sol: 'AB = h = 2r = 8 (Б). Проєкція CD = √(10² − 8²) = 6 (А). AB + CD = AD + BC = 18 ⇒ m = 18/2 = 9 (В). AD − BC = 6 і AD + BC = 18 ⇒ AD = 12 (Г).'
+      },
+      {
+        id: 'm8', title: '8. Установіть відповідність між чотирикутником та довжиною його висоти', svg: null,
+        rows: ['ромб, гострий кут 60°, менша діагональ 8√3 см', 'ромб, гострий кут 30°, периметр 80 см', 'прямокутна трапеція, основи 13 і 7 см, більша бічна 10 см', 'трапеція, середня лінія 6 см, площа 84 см²'],
+        opts: ['7 см', '8 см', '10 см', '12 см', '14 см'],
+        ans: { 1: 'Г', 2: 'В', 3: 'Б', 4: 'Д' },
+        sol: '1) сторона = 8√3, h = 8√3·sin 60° = 12 (Г). 2) сторона = 20, h = 20·sin 30° = 10 (В). 3) різниця основ 6, h = √(10² − 6²) = 8 (Б). 4) h = S/m = 84/6 = 14 (Д).'
+      }
+    ];
+
+    // =========================================================================
+    // DATA: 9 OPEN PROBLEMS
+    // =========================================================================
+    const PROBLEMS = [
+      {
+        id: 'p1', title: '1. Площа трапеції (2 приклади)',
+        desc: '<b>а)</b> Нижня основа трапеції дорівнює 15 см, верхня — 9 см, висота — 6 см. Знайдіть площу (см²).<br><b>б)</b> Діагоналі трапеції 10 см і 16 см, кут між ними 45°. Визначте площу фігури (символьна відповідь).',
+        fields: [{ key: 'p1a', label: 'а) S (см²)', ans: ['72'], type: 'num' }],
+        sol: 'а) S = ((15 + 9) / 2) · 6 = 12 · 6 = <b>72 см²</b>.<br>б) S = ½ · 10 · 16 · sin 45° = 80 · (√2/2) = <b>40√2 см²</b>.'
+      },
+      {
+        id: 'p2', title: '2. Тригонометрія — знайдіть відрізок AB (3 рис.)',
+        desc: 'Використовуючи дані:<br><b>1)</b> ∠A = 90°, ∠C = 37°, BC = 5;<br><b>2)</b> ∠A = 90°, ∠B = 69°, AC = 4;<br><b>3)</b> ∠C = 90°, ∠B = 24°, BC = 6.',
+        fields: [],
+        sol: '1) <b>AB = 5 · sin 37°</b> (протилежний катет).<br>2) <b>AB = 4 / tg 69°</b> (прилеглий катет через протилежний).<br>3) <b>AB = 6 / cos 24°</b> (гіпотенуза через прилеглий катет).'
+      },
+      {
+        id: 'p3', title: '3. Тригонометрія — виразіть AB через буквені дані',
+        desc: '<b>1)</b> ∠A = 90°, BC = a, ∠B = β;<br><b>2)</b> ∠A = 90°, BC = d, ∠C = α;<br><b>3)</b> ∠A = 90°, AC = a, ∠B = β.',
+        fields: [],
+        sol: '1) <b>AB = a · cos β</b>.<br>2) <b>AB = d · sin α</b>.<br>3) <b>AB = a / tg β</b>.'
+      },
+      {
+        id: 'p4', title: '4. Периметр △ABC з висотою BM',
+        desc: 'У △ABC проведено висоту BM. AB = 17, AM = 15, ∠C = γ. Визначте периметр трикутника ABC.',
+        fields: [],
+        sol: 'З △ABM: BM = √(17² − 15²) = 8. З △BMC: BC = 8 / sin γ, MC = 8 / tg γ. Отже, <b>P = 17 + 15 + 8/sin γ + 8/tg γ = 32 + 8/sin γ + 8/tg γ</b>.'
+      },
+      {
+        id: 'p5', title: '5. Ромб ABCD із вписаним колом', svg: 'p5',
+        desc: 'Периметр ромба дорівнює 48 см, ∠A = 60°. Коло дотикається сторін AB і AD у точках K і M. Знайдіть:',
+        fields: [{ key: 'p5_1', label: '1) OB (см)', ans: ['6'], type: 'num' }, { key: 'p5_2', label: '2) KM (см)', ans: ['9'], type: 'num' }],
+        sol: 'Сторона ромба a = 48/4 = 12 см. Оскільки ∠A = 60°, △ABD рівносторонній, BD = 12 см ⇒ <b>OB = 6 см</b>. Довжина AK = a − r/tg 30° = 9 см, △AKM рівносторонній ⇒ <b>KM = 9 см</b>.'
+      },
+      {
+        id: 'p6', title: '6. Паралелограм ABCD і півколо на AD', svg: 'p6',
+        desc: 'На стороні AD паралелограма ABCD як на діаметрі побудовано півколо, що дотикається BC в точці M. Довжина дуги MD = 6,5π см.',
+        fields: [{ key: 'p6_1', label: '1) Радіус R (см)', ans: ['13'], type: 'num' }, { key: 'p6_2', label: '2) Площа S (см²)', ans: ['338'], type: 'num' }],
+        sol: 'Дуга MD становить чверть кола: (πR)/2 = 6,5π ⇒ <b>R = 13 см</b>. Тоді AD = 2R = 26 см, висота h = R = 13 см. Площа S = 26 · 13 = <b>338 см²</b>.'
+      },
+      {
+        id: 'p7', title: '7. Ромб і вписаний круг',
+        desc: 'Площа ромба дорівнює 10,8 см², а площа круга, вписаного в цей ромб, — 2,25π см².',
+        fields: [{ key: 'p7_1', label: '1) Радіус r (см)', ans: ['1.5', '1,5'], type: 'num' }, { key: 'p7_2', label: '2) Сторона a (см)', ans: ['3.6', '3,6'], type: 'num' }],
+        sol: 'πr² = 2,25π ⇒ r² = 2,25 ⇒ <b>r = 1,5 см</b>. Висота ромба h = 2r = 3 см. Сторона a = S / h = 10,8 / 3 = <b>3,6 см</b>.'
+      },
+      {
+        id: 'p8', title: '8. Прямокутна трапеція з діагоналлю-бісектрисою BD', svg: 'p8',
+        desc: 'Діагональ BD прямокутної трапеції ABCD є бісектрисою ∠ADC і утворює з основою AD кут 30°. Знайдіть середню лінію, якщо BD = 20√3 см.',
+        fields: [{ key: 'p8_1', label: 'Середня лінія m (см)', ans: ['25'], type: 'num' }],
+        sol: 'З △ABD: AD = BD · cos 30° = 20√3 · (√3/2) = 30 см. Оскільки BD — бісектриса, △BCD рівнобедрений (BC = CD). ∠D = 60° ⇒ ∠C = 120°. За т. синусів або з прямокутного трикутника AB = 10√3 ⇒ BC = CD = 20 см. m = (30 + 20) / 2 = <b>25 см</b>.'
+      },
+      {
+        id: 'p9', title: '9. Рівнобічна трапеція ABCD і квадрат KBCM', svg: 'p9',
+        desc: 'Точки K і M — середини діагоналей AC і BD рівнобічної трапеції ABCD. Площа квадрата KBCM дорівнює 18 см².',
+        fields: [{ key: 'p9_1', label: '1) Діагональ AC (см)', ans: ['12'], type: 'num' }, { key: 'p9_2', label: '2) Площа трапеції (см²)', ans: ['72'], type: 'num' }],
+        sol: 'Сторона квадрата BC = KM = √18 = 3√2 см. KM — відрізок, що сполучає середини діагоналей: KM = (AD − BC)/2 ⇒ AD = 3·BC = 9√2 см. Висота h = 2·BK = 6√2 см. AC = √((AD− проєкція)² + h²) = √((6√2)² + (6√2)²) = <b>12 см</b>. Площа S = ((3√2 + 9√2)/2) · 6√2 = 6√2 · 6√2 = <b>72 см²</b>.'
+      }
+    ];
+
+    // =========================================================================
+    // NAVIGATION & PROGRESS
+    // =========================================================================
+    const TABS = [
+      { id: 'overview', label: 'Огляд', icon: '🏠' },
+      { id: 'theory', label: 'Теорія і лабораторія', icon: '📐' },
+      { id: 'tests', label: 'Тести (НМТ)', icon: '✅' },
+      { id: 'matching', label: 'Відповідність', icon: '🔗' },
+      { id: 'problems', label: 'Задачі', icon: '🧮' }
+    ];
+
+    function renderNav() {
+      const nav = document.getElementById('main-nav');
+      nav.innerHTML = TABS.map(t => {
+        const active = state.activeTab === t.id;
+        return `<button onclick="switchTab('${t.id}')" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition flex-shrink-0 ${
+          active ? 'bg-indigo-700 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+        }">
+          <span>${t.icon}</span>
+          <span>${t.label}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      saveState();
+      document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`view-${tabId}`).classList.remove('hidden');
+      renderNav();
+      if (tabId === 'overview') renderOverview();
+      if (tabId === 'theory') renderTheory();
+      if (tabId === 'tests') renderTests();
+      if (tabId === 'matching') renderMatching();
+      if (tabId === 'problems') renderProblems();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function getStats() {
+      let testDone = 0, testCorrect = 0;
+      TESTS.forEach(t => {
+        if (state.testAnswers[t.id]) {
+          testDone++;
+          if (state.testAnswers[t.id] === t.ans) testCorrect++;
+        }
+      });
+      let matchDone = 0, matchCorrectPairs = 0, matchTotalPairs = 0;
+      MATCHING.forEach(m => {
+        matchTotalPairs += m.rows.length;
+        if (state.matchingChecked[m.id]) {
+          matchDone++;
+          const ansObj = state.matchingAnswers[m.id] || {};
+          m.rows.forEach((_, idx) => {
+            if (ansObj[idx + 1] === m.ans[idx + 1]) matchCorrectPairs++;
+          });
+        }
+      });
+      let probTotalFields = 0, probDone = 0, probCorrect = 0;
+      PROBLEMS.forEach(p => {
+        p.fields.forEach(f => {
+          probTotalFields++;
+          if (state.problemChecked[f.key] !== undefined) {
+            probDone++;
+            if (state.problemChecked[f.key]) probCorrect++;
+          }
+        });
+      });
+      const totalItems = TESTS.length + MATCHING.length + probTotalFields;
+      const doneItems = testDone + matchDone + probDone;
+      const pct = Math.round((doneItems / Math.max(1, totalItems)) * 100);
+      const checkedUnits = testDone + (matchDone > 0 ? MATCHING.filter(m => state.matchingChecked[m.id]).reduce((s, m) => s + m.rows.length, 0) : 0) + probDone;
+      const correctUnits = testCorrect + matchCorrectPairs + probCorrect;
+      const accuracy = checkedUnits ? Math.round((correctUnits / checkedUnits) * 100) : 0;
+      return { testDone, testCorrect, matchDone, probDone, probTotalFields, totalItems, doneItems, pct, accuracy };
+    }
+
+    function updateProgressUI() {
+      const s = getStats();
+      ['sidebar', 'mobile'].forEach(prefix => {
+        const bar = document.getElementById(`${prefix}-progress-bar`);
+        const txt = document.getElementById(`${prefix}-progress-text`);
+        const acc = document.getElementById(`${prefix}-accuracy`);
+        if (bar) bar.style.width = `${s.pct}%`;
+        if (txt) txt.textContent = `${s.pct}%`;
+        if (acc) acc.textContent = `${s.accuracy}%`;
+      });
+      const cnt = document.getElementById('sidebar-done-count');
+      if (cnt) cnt.textContent = `${s.doneItems}/${s.totalItems}`;
+    }
+
+    // =========================================================================
+    // VIEW 1: OVERVIEW
+    // =========================================================================
+    function renderOverview() {
+      const s = getStats();
+      const cats = [
+        { name: 'Квадрат', filter: 'Квадрат', desc: 'Означення, формули, властивості та ознаки квадрата.', icon: '■', color: 'indigo' },
+        { name: 'Прямокутний трикутник', filter: 'Прямокутний трикутник', desc: 'Співвідношення sin α, cos α, tg α та пошук сторін.', icon: '◣', color: 'emerald' },
+        { name: 'Трапеція', filter: 'Трапеція', desc: 'Види трапецій, середня лінія, висота та площа.', icon: '⏢', color: 'amber' },
+        { name: 'Кола й твердження', filter: 'Кола й твердження', desc: 'Вписані та описані кола навколо чотирикутників.', icon: '◯', color: 'rose' }
+      ];
+      const cards = cats.map(c => {
+        const items = TESTS.filter(t => t.cat === c.filter);
+        const done = items.filter(t => state.testAnswers[t.id]).length;
+        const pct = Math.round((done / Math.max(1, items.length)) * 100);
+        return `<div onclick="goToCategory('${c.filter}')" class="cursor-pointer bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md hover:border-indigo-300 transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="w-10 h-10 rounded-xl bg-slate-100 text-indigo-700 font-bold text-lg flex items-center justify-center">${c.icon}</span>
+              <span class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full">${done}/${items.length} тестів</span>
+            </div>
+            <h3 class="font-bold text-slate-900 mb-1">${c.name}</h3>
+            <p class="text-xs text-slate-500 leading-relaxed mb-4">${c.desc}</p>
+          </div>
+          <div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-indigo-600 rounded-full transition-all" style="width:${pct}%"></div>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+
+      document.getElementById('view-overview').innerHTML = `
+        <div class="bg-gradient-to-br from-indigo-700 via-indigo-800 to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-md">
+          <div class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-semibold mb-3">Optima Academy • Підготовка до НМТ</div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">Квадрат. Трапеція. Вписані та описані кола</h1>
+          <p class="text-indigo-100 text-sm sm:text-base max-w-2xl mb-6">Повний інтерактивний курс із теорією, живими SVG-лабораторіями, 30 тестами у форматі НМТ, 8 завданнями на відповідність та відкритими задачами з розбором.</p>
+          <div class="flex flex-wrap gap-3">
+            <button onclick="switchTab('theory')" class="px-5 py-2.5 rounded-xl bg-white text-indigo-800 font-bold text-sm hover:bg-indigo-50 transition shadow-sm">Відкрити лабораторію</button>
+            <button onclick="switchTab('tests')" class="px-5 py-2.5 rounded-xl bg-indigo-600/80 text-white font-semibold text-sm hover:bg-indigo-600 border border-white/20 transition">Почати тести</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Тести НМТ</div>
+            <div class="text-2xl font-extrabold text-slate-900 mt-1">${s.testDone} <span class="text-base font-medium text-slate-400">/ ${TESTS.length}</span></div>
+            <div class="text-xs text-emerald-700 font-medium mt-1">Правильних: ${s.testCorrect}</div>
+          </div>
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Відповідність</div>
+            <div class="text-2xl font-extrabold text-slate-900 mt-1">${s.matchDone} <span class="text-base font-medium text-slate-400">/ ${MATCHING.length}</span></div>
+            <div class="text-xs text-indigo-700 font-medium mt-1">Інтерактивних матриць</div>
+          </div>
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Відкриті задачі</div>
+            <div class="text-2xl font-extrabold text-slate-900 mt-1">${s.probDone} <span class="text-base font-medium text-slate-400">/ ${s.probTotalFields}</span></div>
+            <div class="text-xs text-amber-700 font-medium mt-1">Перевірено полів</div>
+          </div>
+        </div>
+
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 mb-3">Модулі курсу</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">${cards}</div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100 bg-slate-50">
+            <h2 class="font-bold text-slate-900">Шпаргалка ключових формул</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="text-xs uppercase text-slate-500 bg-slate-50/50 border-b border-slate-100">
+                <tr>
+                  <th class="px-5 py-3">Фігура</th>
+                  <th class="px-5 py-3">Основні формули</th>
+                  <th class="px-5 py-3">Кола (r, R)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr>
+                  <td class="px-5 py-3.5 font-semibold text-slate-900">Квадрат</td>
+                  <td class="px-5 py-3.5">P = 4a; &nbsp; S = a² = <span class="math-frac"><span>d²</span><span>2</span></span>; &nbsp; d = a√2</td>
+                  <td class="px-5 py-3.5">r = <span class="math-frac"><span>a</span><span>2</span></span>; &nbsp; R = <span class="math-frac"><span>d</span><span>2</span></span> = <span class="math-frac"><span>a√2</span><span>2</span></span></td>
+                </tr>
+                <tr>
+                  <td class="px-5 py-3.5 font-semibold text-slate-900">Прямокутний △</td>
+                  <td class="px-5 py-3.5">sin α = <span class="math-frac"><span>b</span><span>c</span></span>; &nbsp; cos α = <span class="math-frac"><span>a</span><span>c</span></span>; &nbsp; tg α = <span class="math-frac"><span>b</span><span>a</span></span></td>
+                  <td class="px-5 py-3.5">R = <span class="math-frac"><span>c</span><span>2</span></span>; &nbsp; sin α = cos β</td>
+                </tr>
+                <tr>
+                  <td class="px-5 py-3.5 font-semibold text-slate-900">Трапеція</td>
+                  <td class="px-5 py-3.5">m = <span class="math-frac"><span>a+b</span><span>2</span></span>; &nbsp; S = m·h; &nbsp; S = <span class="math-frac"><span>1</span><span>2</span></span>d₁d₂·sin φ</td>
+                  <td class="px-5 py-3.5">r = <span class="math-frac"><span>h</span><span>2</span></span> (якщо AB+CD = AD+BC)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function goToCategory(cat) {
+      state.testFilter = cat;
+      switchTab('tests');
+    }
+
+    // =========================================================================
+    // VIEW 2: THEORY & INTERACTIVE LABS
+    // =========================================================================
+    function renderTheory() {
+      const subTabs = [
+        { id: 'square', label: 'Квадрат' },
+        { id: 'triangle', label: 'Прямокутні трикутники' },
+        { id: 'trapezoid', label: 'Трапеція' },
+        { id: 'circles', label: 'Вписане й описане коло' }
+      ];
+      const navHtml = subTabs.map(t => `<button onclick="setTheoryTab('${t.id}')" class="px-4 py-2 rounded-xl text-sm font-semibold transition ${
+        state.theoryTab === t.id ? 'bg-indigo-700 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+      }">${t.label}</button>`).join('');
+
+      document.getElementById('view-theory').innerHTML = `
+        <div class="flex flex-wrap gap-2">${navHtml}</div>
+        <div id="theory-content" class="space-y-6"></div>
+      `;
+      if (state.theoryTab === 'square') renderSquareLab();
+      if (state.theoryTab === 'triangle') renderTriangleLab();
+      if (state.theoryTab === 'trapezoid') renderTrapezoidLab();
+      if (state.theoryTab === 'circles') renderCirclesTheory();
+    }
+
+    function setTheoryTab(id) {
+      state.theoryTab = id;
+      saveState();
+      renderTheory();
+    }
+
+    function renderSquareLab() {
+      const L = state.labs;
+      const a = Number(L.sqA);
+      const P = (4 * a).toFixed(1).replace('.0', '');
+      const S = (a * a).toFixed(1).replace('.0', '');
+      const d = (a * Math.SQRT2).toFixed(2);
+      const r = (a / 2).toFixed(2).replace('.00', '');
+      const R = ((a * Math.SQRT2) / 2).toFixed(2);
+      const sz = 130, cx = 130, cy = 120, x0 = cx - sz/2, y0 = cy - sz/2;
+
+      document.getElementById('theory-content').innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <h2 class="text-xl font-bold text-slate-900">Квадрат: теорія</h2>
+            <p class="text-sm text-slate-600"><b>Означення:</b> Квадрат — це паралелограм (ромб / прямокутник), у якого всі сторони і всі кути рівні.</p>
+            <div class="grid grid-cols-2 gap-2.5 text-sm">
+              <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-100"><b>P = 4a</b></div>
+              <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-100"><b>S = a² = d²/2</b></div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><b>d = a√2</b></div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><b>r = a/2, R = d/2</b></div>
+            </div>
+            <div>
+              <h3 class="font-bold text-sm text-slate-800 mb-1.5">6 основних властивостей:</h3>
+              <ul class="text-sm text-slate-600 space-y-1 list-disc pl-5">
+                <li>Усі сторони рівні: AB = BC = CD = AD.</li>
+                <li>Протилежні сторони паралельні: AB ∥ CD, BC ∥ AD.</li>
+                <li>Усі кути прямі: ∠A = ∠B = ∠C = ∠D = 90°.</li>
+                <li>Діагоналі точкою перетину діляться навпіл.</li>
+                <li>Діагоналі рівні та взаємно перпендикулярні.</li>
+                <li>Діагоналі є бісектрисами його кутів (по 45°).</li>
+              </ul>
+            </div>
+            <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900">
+              <b>2 ознаки квадрата:</b> 1) Якщо діагоналі ромба рівні — він квадрат. 2) Якщо діагоналі прямокутника взаємно перпендикулярні — він квадрат.
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <h2 class="text-lg font-bold text-slate-900">Інтерактивна SVG-лабораторія квадрата</h2>
+            <svg viewBox="0 0 260 240" class="w-full max-w-[280px] mx-auto bg-slate-50 rounded-xl border border-slate-200">
+              ${L.sqOut ? `<circle cx="${cx}" cy="${cy}" r="${sz * Math.SQRT2 / 2}" fill="none" stroke="#4338CA" stroke-width="1.8" stroke-dasharray="5,4"/>` : ''}
+              <rect x="${x0}" y="${y0}" width="${sz}" height="${sz}" fill="#EEF2FF" stroke="#0F172A" stroke-width="2.2"/>
+              ${L.sqIn ? `<circle cx="${cx}" cy="${cy}" r="${sz / 2}" fill="none" stroke="#059669" stroke-width="2"/>` : ''}
+              ${L.sqDiag ? `<line x1="${x0}" y1="${y0}" x2="${x0+sz}" y2="${y0+sz}" stroke="#4338CA" stroke-width="1.8"/><line x1="${x0}" y1="${y0+sz}" x2="${x0+sz}" y2="${y0}" stroke="#4338CA" stroke-width="1.8"/>` : ''}
+              ${L.sqAngles ? `<polyline points="${x0},${y0+14} ${x0+14},${y0+14} ${x0+14},${y0}" fill="none" stroke="#D97706" stroke-width="1.5"/><polyline points="${x0+sz-14},${y0+sz} ${x0+sz-14},${y0+sz-14} ${x0+sz},${y0+sz-14}" fill="none" stroke="#D97706" stroke-width="1.5"/>` : ''}
+              ${L.sqBis && L.sqDiag ? `<text x="${x0+18}" y="${y0+15}" font-size="10" font-weight="700" fill="#059669">45°</text>` : ''}
+              <text x="${cx-6}" y="${y0-8}" font-size="12" font-weight="700" fill="#0F172A">a = ${a}</text>
+              <text x="${x0-12}" y="${y0+4}" font-size="12" font-weight="700">B</text>
+              <text x="${x0+sz+5}" y="${y0+4}" font-size="12" font-weight="700">C</text>
+              <text x="${x0-12}" y="${y0+sz+4}" font-size="12" font-weight="700">A</text>
+              <text x="${x0+sz+5}" y="${y0+sz+4}" font-size="12" font-weight="700">D</text>
+            </svg>
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1"><span>Сторона a (см)</span><span class="text-indigo-700">${a} см</span></div>
+              <input type="range" min="2" max="20" step="1" value="${a}" oninput="updateLab('sqA', this.value, 'square')" class="w-full"/>
+            </div>
+            <div class="flex flex-wrap gap-3 text-xs font-medium text-slate-700">
+              <label class="flex items-center gap-1.5"><input type="checkbox" ${L.sqDiag?'checked':''} onchange="updateLab('sqDiag', this.checked, 'square')"> Діагоналі</label>
+              <label class="flex items-center gap-1.5"><input type="checkbox" ${L.sqIn?'checked':''} onchange="updateLab('sqIn', this.checked, 'square')"> Вписане коло</label>
+              <label class="flex items-center gap-1.5"><input type="checkbox" ${L.sqOut?'checked':''} onchange="updateLab('sqOut', this.checked, 'square')"> Описане коло</label>
+              <label class="flex items-center gap-1.5"><input type="checkbox" ${L.sqAngles?'checked':''} onchange="updateLab('sqAngles', this.checked, 'square')"> Прямі кути</label>
+              <label class="flex items-center gap-1.5"><input type="checkbox" ${L.sqBis?'checked':''} onchange="updateLab('sqBis', this.checked, 'square')"> Бісектриси</label>
+            </div>
+            <div class="grid grid-cols-5 gap-2 text-center pt-1">
+              <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><div class="text-[10px] text-slate-500">P</div><div class="text-xs font-bold">${P}</div></div>
+              <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><div class="text-[10px] text-slate-500">S</div><div class="text-xs font-bold">${S}</div></div>
+              <div class="p-2 rounded-lg bg-indigo-50 border border-indigo-200"><div class="text-[10px] text-indigo-600">d</div><div class="text-xs font-bold">${d}</div></div>
+              <div class="p-2 rounded-lg bg-emerald-50 border border-emerald-200"><div class="text-[10px] text-emerald-700">r</div><div class="text-xs font-bold">${r}</div></div>
+              <div class="p-2 rounded-lg bg-amber-50 border border-amber-200"><div class="text-[10px] text-amber-700">R</div><div class="text-xs font-bold">${R}</div></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTriangleLab() {
+      const L = state.labs;
+      const c = Number(L.triC), alpha = Number(L.triAlpha), beta = 90 - alpha;
+      const rad = alpha * Math.PI / 180;
+      const a = c * Math.cos(rad), b = c * Math.sin(rad);
+      const scale = Math.min(180 / Math.max(a, 1), 130 / Math.max(b, 1));
+      const xC = 45, yC = 165, xB = xC + a * scale, yA = yC - b * scale;
+
+      document.getElementById('theory-content').innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <h2 class="text-xl font-bold text-slate-900">Розв’язання прямокутних трикутників</h2>
+            <div class="grid grid-cols-3 gap-2 text-center text-sm">
+              <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-100"><b>sin α = <span class="math-frac"><span>b</span><span>c</span></span></b></div>
+              <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-100"><b>cos α = <span class="math-frac"><span>a</span><span>c</span></span></b></div>
+              <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-100"><b>tg α = <span class="math-frac"><span>b</span><span>a</span></span></b></div>
+            </div>
+            <ul class="text-sm text-slate-600 space-y-1.5 list-disc pl-5">
+              <li><b>Протилежний катет:</b> b = c · sin α = a · tg α</li>
+              <li><b>Прилеглий катет:</b> a = c · cos α = b / tg α</li>
+              <li><b>Гіпотенуза:</b> c = b / sin α = a / cos α</li>
+              <li><b>Доповняльні кути (α + β = 90°):</b> sin α = cos β, cos α = sin β, tg α = 1 / tg β.</li>
+            </ul>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <h2 class="text-lg font-bold text-slate-900">Інтерактивний калькулятор</h2>
+            <svg viewBox="0 0 260 190" class="w-full max-w-[280px] mx-auto bg-slate-50 rounded-xl border border-slate-200">
+              <polygon points="${xC},${yC} ${xB},${yC} ${xC},${yA}" fill="#EEF2FF" stroke="#0F172A" stroke-width="2.2"/>
+              <polyline points="${xC},${yC-12} ${xC+12},${yC-12} ${xC+12},${yC}" fill="none" stroke="#1E293B" stroke-width="1.5"/>
+              <text x="${(xC+xB)/2-14}" y="${yC+16}" font-size="11" font-weight="700" fill="#059669">a = ${a.toFixed(1)}</text>
+              <text x="${xC-40}" y="${(yC+yA)/2}" font-size="11" font-weight="700" fill="#4338CA">b = ${b.toFixed(1)}</text>
+              <text x="${(xC+xB)/2+8}" y="${(yC+yA)/2-4}" font-size="11" font-weight="700" fill="#0F172A">c = ${c}</text>
+              <text x="${xC+6}" y="${yA+22}" font-size="10" font-weight="700" fill="#D97706">β=${beta}°</text>
+              <text x="${xB-38}" y="${yC-6}" font-size="10" font-weight="700" fill="#D97706">α=${alpha}°</text>
+            </svg>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1"><span>Гіпотенуза c</span><span class="text-indigo-700">${c}</span></div>
+                <input type="range" min="5" max="30" step="1" value="${c}" oninput="updateLab('triC', this.value, 'triangle')" class="w-full"/>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1"><span>Кут α</span><span class="text-amber-700">${alpha}°</span></div>
+                <input type="range" min="15" max="75" step="1" value="${alpha}" oninput="updateLab('triAlpha', this.value, 'triangle')" class="w-full"/>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+              <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><div class="text-slate-500">sin α</div><div class="font-bold">${Math.sin(rad).toFixed(3)}</div></div>
+              <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><div class="text-slate-500">cos α</div><div class="font-bold">${Math.cos(rad).toFixed(3)}</div></div>
+              <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><div class="text-slate-500">tg α</div><div class="font-bold">${Math.tan(rad).toFixed(3)}</div></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTrapezoidLab() {
+      const L = state.labs;
+      const a = Number(L.trapA), b = Math.max(Number(L.trapB), a + 1), h = Number(L.trapH);
+      const m = (a + b) / 2, S = m * h;
+      const offL = L.trapType === 'right' ? 0 : (L.trapType === 'iso' ? (b - a) / 2 : (b - a) * 0.25);
+      const offR = (b - a) - offL;
+      const side1 = Math.hypot(offL, h), side2 = Math.hypot(offR, h);
+      const canIn = Math.abs((side1 + side2) - (a + b)) < 0.25;
+
+      const scale = Math.min(220 / b, 110 / Math.max(h, 1));
+      const xA = 20, yA = 145, xD = xA + b * scale, xB = xA + offL * scale, xC = xB + a * scale, yB = yA - h * scale;
+
+      document.getElementById('theory-content').innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <h2 class="text-xl font-bold text-slate-900">Трапеція: види і формули</h2>
+            <p class="text-sm text-slate-600">Чотирикутник, у якого дві сторони паралельні (<b>основи</b>), а дві інші — ні (<b>бічні сторони</b>).</p>
+            <ul class="text-sm text-slate-600 space-y-1.5 list-disc pl-5">
+              <li>Сума кутів, прилеглих до бічної сторони: <b>180°</b>.</li>
+              <li><b>Середня лінія:</b> m = (a + b) / 2 (паралельна основам).</li>
+              <li><b>Площа:</b> S = m · h = ((a+b)/2) · h = ½ · d₁d₂ · sin φ.</li>
+              <li>У <b>рівнобічної</b> трапеції бічні сторони рівні, кути при основі рівні, діагоналі рівні.</li>
+            </ul>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h2 class="text-lg font-bold text-slate-900">Конструктор трапеції</h2>
+              <div class="flex gap-1 text-xs">
+                ${[['iso','Рівнобічна'],['right','Прямокутна'],['arb','Довільна']].map(([k,l])=>
+                  `<button onclick="updateLab('trapType','${k}','trapezoid')" class="px-2.5 py-1 rounded-lg font-semibold ${L.trapType===k?'bg-indigo-700 text-white':'bg-slate-100 text-slate-600'}">${l}</button>`
+                ).join('')}
+              </div>
+            </div>
+            <svg viewBox="0 0 270 170" class="w-full max-w-[300px] mx-auto bg-slate-50 rounded-xl border border-slate-200">
+              <polygon points="${xA},${yA} ${xD},${yA} ${xC},${yB} ${xB},${yB}" fill="#EEF2FF" stroke="#0F172A" stroke-width="2"/>
+              <line x1="${(xA+xB)/2}" y1="${(yA+yB)/2}" x2="${(xD+xC)/2}" y2="${(yA+yB)/2}" stroke="#059669" stroke-width="2"/>
+              <line x1="${xB}" y1="${yB}" x2="${xB}" y2="${yA}" stroke="#D97706" stroke-width="1.6" stroke-dasharray="4,3"/>
+              <text x="${(xB+xC)/2-6}" y="${yB-6}" font-size="11" font-weight="700">a=${a}</text>
+              <text x="${(xA+xD)/2-8}" y="${yA+15}" font-size="11" font-weight="700">b=${b}</text>
+              <text x="${(xB+xC)/2-10}" y="${(yA+yB)/2-4}" font-size="10" font-weight="700" fill="#059669">m=${m.toFixed(1)}</text>
+            </svg>
+            <div class="grid grid-cols-3 gap-3 text-xs">
+              <label>a = ${a}<input type="range" min="2" max="14" value="${a}" oninput="updateLab('trapA',this.value,'trapezoid')" class="w-full mt-1"/></label>
+              <label>b = ${b}<input type="range" min="6" max="24" value="${b}" oninput="updateLab('trapB',this.value,'trapezoid')" class="w-full mt-1"/></label>
+              <label>h = ${h}<input type="range" min="2" max="12" value="${h}" oninput="updateLab('trapH',this.value,'trapezoid')" class="w-full mt-1"/></label>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
+              <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><div class="text-slate-500">S</div><div class="font-bold">${S.toFixed(1)}</div></div>
+              <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><div class="text-slate-500">AB</div><div class="font-bold">${side1.toFixed(2)}</div></div>
+              <div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><div class="text-slate-500">CD</div><div class="font-bold">${side2.toFixed(2)}</div></div>
+              <div class="p-2 rounded-lg ${canIn?'bg-emerald-50 border-emerald-200 text-emerald-700':'bg-rose-50 border-rose-200 text-rose-700'} border"><div class="text-[10px]">Вписане коло</div><div class="font-bold">${canIn?'ТАК':'НІ'}</div></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCirclesTheory() {
+      const rows = [
+        ['Паралелограм (не прямокутник/ромб)', 'НІ', 'НІ', '—'],
+        ['Прямокутник (не квадрат)', 'ТАК', 'НІ', 'R = d / 2'],
+        ['Ромб (не квадрат)', 'НІ', 'ТАК', 'r = h / 2'],
+        ['Квадрат', 'ТАК', 'ТАК', 'R = d/2, r = a/2'],
+        ['Рівнобічна трапеція', 'ТАК', 'Якщо AB+CD = AD+BC', 'r = h / 2'],
+        ['Нерівнобічна трапеція', 'НІ', 'Якщо AB+CD = AD+BC', 'r = h / 2']
+      ];
+      document.getElementById('theory-content').innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-5 bg-white rounded-2xl border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-indigo-700 mb-1">Описане коло чотирикутника</h3>
+            <p class="text-sm text-slate-600">Можна описати коло тоді й лише тоді, коли <b>сума протилежних кутів дорівнює 180°</b> (∠A + ∠C = ∠B + ∠D = 180°).</p>
+          </div>
+          <div class="p-5 bg-white rounded-2xl border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-emerald-700 mb-1">Вписане коло чотирикутника</h3>
+            <p class="text-sm text-slate-600">Можна вписати коло тоді й лише тоді, коли <b>суми протилежних сторін рівні</b> (AB + CD = AD + BC).</p>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 border-b border-slate-100 text-xs uppercase text-slate-500">
+              <tr><th class="px-5 py-3">Фігура</th><th class="px-5 py-3">Описане коло</th><th class="px-5 py-3">Вписане коло</th><th class="px-5 py-3">Формула радіуса</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${rows.map(r => `<tr>
+                <td class="px-5 py-3 font-semibold text-slate-900">${r[0]}</td>
+                <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${r[1]==='ТАК'?'bg-emerald-50 text-emerald-700':'bg-rose-50 text-rose-700'}">${r[1]}</span></td>
+                <td class="px-5 py-3 text-slate-700">${r[2]}</td>
+                <td class="px-5 py-3 font-medium text-indigo-700">${r[3]}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function updateLab(key, val, tab) {
+      state.labs[key] = (typeof val === 'boolean' || isNaN(val)) ? val : Number(val);
+      saveState();
+      if (tab === 'square') renderSquareLab();
+      if (tab === 'triangle') renderTriangleLab();
+      if (tab === 'trapezoid') renderTrapezoidLab();
+    }
+
+    // =========================================================================
+    // VIEW 3: TESTS (30 NMT)
+    // =========================================================================
+    const LETTERS = ['А', 'Б', 'В', 'Г', 'Д'];
+
+    function renderTests() {
+      const cats = ['Усі', 'Квадрат', 'Прямокутний трикутник', 'Трапеція', 'Кола й твердження'];
+      const filtered = state.testFilter === 'Усі' ? TESTS : TESTS.filter(t => t.cat === state.testFilter);
+
+      const filterBtns = cats.map(c => `<button onclick="setTestFilter('${c}')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${
+        state.testFilter === c ? 'bg-indigo-700 text-white' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+      }">${c}</button>`).join('');
+
+      const listHtml = filtered.map(t => {
+        const picked = state.testAnswers[t.id];
+        const revealed = state.testRevealed[t.id];
+        const isCorrect = picked === t.ans;
+        return `<div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">#${t.id}</span>
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold">${t.cat}</span>
+            </div>
+            ${picked ? `<span class="text-xs font-bold px-2.5 py-1 rounded-full ${isCorrect?'bg-emerald-50 text-emerald-700':'bg-rose-50 text-rose-700'}">${isCorrect?'✓ Правильно':'✗ Помилка'}</span>` : ''}
+          </div>
+          <div class="grid grid-cols-1 ${t.svg ? 'md:grid-cols-3' : ''} gap-4 items-center">
+            <div class="${t.svg ? 'md:col-span-2' : ''} space-y-3">
+              <div class="text-sm sm:text-base text-slate-900 leading-relaxed">${t.q}</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${t.opts.map((opt, idx) => {
+                  const L = LETTERS[idx];
+                  let cls = 'bg-slate-50 border-slate-200 text-slate-800 hover:border-indigo-400';
+                  if (picked) {
+                    if (L === t.ans) cls = 'bg-emerald-50 border-emerald-500 text-emerald-900 font-semibold';
+                    else if (L === picked && picked !== t.ans) cls = 'bg-rose-50 border-rose-500 text-rose-900';
+                  }
+                  return `<button onclick="answerTest(${t.id}, '${L}')" class="text-left px-3.5 py-2.5 rounded-xl border text-sm transition flex items-center gap-2.5 ${cls}">
+                    <span class="w-6 h-6 rounded-lg bg-white border border-slate-200 text-xs font-bold flex items-center justify-center flex-shrink-0">${L}</span>
+                    <span>${opt}</span>
+                  </button>`;
+                }).join('')}
+              </div>
+            </div>
+            ${t.svg ? `<div class="svg-card bg-slate-50 rounded-xl p-3 border border-slate-100">${SVGs[t.svg]()}</div>` : ''}
+          </div>
+          <div class="flex items-center justify-between pt-1">
+            <button onclick="toggleTestSol(${t.id})" class="text-xs font-semibold text-indigo-700 hover:text-indigo-900">
+              ${revealed ? 'Сховати розв’язання' : 'Показати розв’язання'}
+            </button>
+          </div>
+          ${revealed ? `<div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 text-sm text-slate-800 leading-relaxed"><b>Розв’язання:</b> ${t.sol} <br><span class="text-emerald-700 font-bold">Правильна відповідь: ${t.ans}</span></div>` : ''}
+        </div>`;
+      }).join('');
+
+      document.getElementById('view-tests').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-900">Тести НМТ (30 завдань)</h1>
+            <p class="text-sm text-slate-500">Оберіть одну правильну відповідь з варіантів А–Д.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">${filterBtns}</div>
+        </div>
+        <div class="space-y-4">${listHtml}</div>
+      `;
+    }
+
+    function setTestFilter(c) { state.testFilter = c; saveState(); renderTests(); }
+    function answerTest(id, letter) {
+      state.testAnswers[id] = letter;
+      saveState();
+      renderTests();
+      const t = TESTS.find(x => x.id === id);
+      if (t && letter === t.ans) showToast(`Тест #${id}: Правильно!`, 'success');
+    }
+    function toggleTestSol(id) { state.testRevealed[id] = !state.testRevealed[id]; saveState(); renderTests(); }
+
+    // =========================================================================
+    // VIEW 4: MATCHING (8 MATRICES)
+    // =========================================================================
+    function renderMatching() {
+      const html = MATCHING.map(m => {
+        const user = state.matchingAnswers[m.id] || {};
+        const checked = state.matchingChecked[m.id];
+        const revealed = state.matchingRevealed[m.id];
+        let rightCount = 0;
+        if (checked) m.rows.forEach((_, i) => { if (user[i+1] === m.ans[i+1]) rightCount++; });
+
+        return `<div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <h3 class="font-bold text-slate-900">${m.title}</h3>
+            ${checked ? `<span class="text-xs font-bold px-2.5 py-1 rounded-full ${rightCount===m.rows.length?'bg-emerald-50 text-emerald-700':'bg-amber-50 text-amber-700'}">${rightCount}/${m.rows.length} пар</span>` : ''}
+          </div>
+          <div class="grid grid-cols-1 ${m.svg ? 'lg:grid-cols-3' : ''} gap-5 items-center">
+            <div class="${m.svg ? 'lg:col-span-2' : ''} space-y-3">
+              <div class="flex flex-wrap gap-2 text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                ${m.opts.map((o, i) => `<span><b class="text-indigo-700">${LETTERS[i]})</b> ${o}</span>`).join(' &nbsp; ')}
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead>
+                    <tr class="text-xs text-slate-500">
+                      <th class="text-left pb-2 pr-2">Умова</th>
+                      ${LETTERS.map(L => `<th class="w-10 text-center pb-2">${L}</th>`).join('')}
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${m.rows.map((r, i) => {
+                      const rn = i + 1;
+                      return `<tr>
+                        <td class="py-2.5 pr-3 text-slate-800"><b class="text-slate-400 mr-1">${rn}.</b>${r}</td>
+                        ${LETTERS.map(L => {
+                          const sel = user[rn] === L;
+                          let cls = sel ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
+                          if (checked) {
+                            if (L === m.ans[rn]) cls = 'bg-emerald-600 text-white border-emerald-600';
+                            else if (sel && L !== m.ans[rn]) cls = 'bg-rose-600 text-white border-rose-600';
+                          }
+                          return `<td class="text-center py-1.5"><button onclick="pickMatch('${m.id}', ${rn}, '${L}')" class="w-8 h-8 rounded-lg border text-xs font-bold transition ${cls}">${L}</button></td>`;
+                        }).join('')}
+                      </tr>`;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            ${m.svg ? `<div class="svg-card bg-slate-50 rounded-xl p-3 border border-slate-100">${SVGs[m.svg]()}</div>` : ''}
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button onclick="checkMatch('${m.id}')" class="px-4 py-2 rounded-xl bg-indigo-700 text-white text-xs font-semibold hover:bg-indigo-800 transition">Перевірити</button>
+            <button onclick="toggleMatchSol('${m.id}')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 transition">${revealed?'Сховати':'Показати розв’язання'}</button>
+          </div>
+          ${revealed ? `<div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 text-sm text-slate-800"><b>Розв’язання:</b> ${m.sol}</div>` : ''}
+        </div>`;
+      }).join('');
+
+      document.getElementById('view-matching').innerHTML = `
+        <div>
+          <h1 class="text-2xl font-extrabold text-slate-900">Завдання на відповідність</h1>
+          <p class="text-sm text-slate-500">Установіть логічні пари у 8 матрицях формату НМТ.</p>
+        </div>
+        <div class="space-y-4">${html}</div>
+      `;
+    }
+
+    function pickMatch(id, row, letter) {
+      if (!state.matchingAnswers[id]) state.matchingAnswers[id] = {};
+      state.matchingAnswers[id][row] = letter;
+      state.matchingChecked[id] = false;
+      saveState();
+      renderMatching();
+    }
+    function checkMatch(id) {
+      state.matchingChecked[id] = true;
+      saveState();
+      renderMatching();
+      showToast('Відповідність перевірено', 'info');
+    }
+    function toggleMatchSol(id) { state.matchingRevealed[id] = !state.matchingRevealed[id]; saveState(); renderMatching(); }
+
+    // =========================================================================
+    // VIEW 5: OPEN PROBLEMS
+    // =========================================================================
+    function renderProblems() {
+      const html = PROBLEMS.map(p => {
+        const revealed = state.problemRevealed[p.id];
+        return `<div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+          <h3 class="font-bold text-slate-900">${p.title}</h3>
+          <div class="grid grid-cols-1 ${p.svg ? 'md:grid-cols-3' : ''} gap-4 items-center">
+            <div class="${p.svg ? 'md:col-span-2' : ''} space-y-3">
+              <div class="text-sm text-slate-700 leading-relaxed">${p.desc}</div>
+              ${p.fields.length ? `<div class="flex flex-wrap gap-3 pt-1">
+                ${p.fields.map(f => {
+                  const val = state.problemInputs[f.key] || '';
+                  const chk = state.problemChecked[f.key];
+                  let border = 'border-slate-300';
+                  if (chk === true) border = 'border-emerald-500 bg-emerald-50';
+                  if (chk === false) border = 'border-rose-500 bg-rose-50';
+                  return `<div class="flex items-center gap-2">
+                    <label class="text-xs font-semibold text-slate-600">${f.label}:</label>
+                    <input type="text" value="${val}" oninput="state.problemInputs['${f.key}']=this.value;saveState()" placeholder="Відповідь" class="w-24 px-3 py-1.5 rounded-lg border text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 ${border}"/>
+                    <button onclick="checkProblemField('${f.key}', ${JSON.stringify(f.ans).replace(/"/g, '&quot;')})" class="px-3 py-1.5 rounded-lg bg-indigo-700 text-white text-xs font-semibold hover:bg-indigo-800">OK</button>
+                    ${chk === true ? '<span class="text-emerald-600 font-bold text-sm">✓</span>' : chk === false ? '<span class="text-rose-600 font-bold text-sm">✗</span>' : ''}
+                  </div>`;
+                }).join('')}
+              </div>` : ''}
+            </div>
+            ${p.svg ? `<div class="svg-card bg-slate-50 rounded-xl p-3 border border-slate-100">${SVGs[p.svg]()}</div>` : ''}
+          </div>
+          <div>
+            <button onclick="toggleProblemSol('${p.id}')" class="text-xs font-semibold text-indigo-700 hover:text-indigo-900">
+              ${revealed ? 'Сховати розв’язання' : 'Показати розв’язання'}
+            </button>
+          </div>
+          ${revealed ? `<div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 text-sm text-slate-800 leading-relaxed">${p.sol}</div>` : ''}
+        </div>`;
+      }).join('');
+
+      document.getElementById('view-problems').innerHTML = `
+        <div>
+          <h1 class="text-2xl font-extrabold text-slate-900">Відкриті задачі з розбором</h1>
+          <p class="text-sm text-slate-500">Вводьте числові відповіді (підтримується і крапка, і кома) або відкривайте покрокові розв’язання.</p>
+        </div>
+        <div class="space-y-4">${html}</div>
+      `;
+    }
+
+    function checkProblemField(key, accepted) {
+      const raw = (state.problemInputs[key] || '').trim().replace(',', '.');
+      const ok = accepted.some(a => a.replace(',', '.') === raw);
+      state.problemChecked[key] = ok;
+      saveState();
+      renderProblems();
+      showToast(ok ? 'Правильна відповідь!' : 'Спробуйте ще раз або перегляньте розв’язання', ok ? 'success' : 'warn');
+    }
+    function toggleProblemSol(id) { state.problemRevealed[id] = !state.problemRevealed[id]; saveState(); renderProblems(); }
+
+    function renderAll() {
+      renderNav();
+      updateProgressUI();
+      switchTab(state.activeTab || 'overview');
+    }
+
+    window.addEventListener('DOMContentLoaded', renderAll);
+  </script>
+</body>
+</html>
