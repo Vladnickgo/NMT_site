@@ -1,5 +1,6 @@
 ﻿<!DOCTYPE html>
 <html lang="uk">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,6 +14,7 @@
     </script>
     <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
 </head>
+
 <body>
     <header class="site-header">
         <div class="container">
@@ -34,58 +36,744 @@
         <article class="lesson-content">
 
             <h2>Мета заняття</h2>
-            <p><em>Тут буде мета уроку.</em></p>
+            <p>Повторити означення трапеції, її елементи, види (довільна, рівнобічна, прямокутна) та основні властивості.
+                Опанувати формули середньої лінії та площі трапеції, розглянути умови вписаного й описаного кіл, а також
+                ключові додаткові побудови для розв'язування задач НМТ.</p>
 
-            <h2>Теоретична довідка</h2>
-            <p><em>Тут буде теорія. Формули записуються в LaTeX між знаками $ ... $.</em></p>
-            <p>Наприклад: $a^2 + b^2 = c^2$</p>
+            <h2>1. Трапеція. Основні поняття та властивості</h2>
+
+            <p><strong>Трапеція</strong> — чотирикутник, у якого <strong>дві сторони паралельні</strong>, а дві інші —
+                <strong>не паралельні</strong>.</p>
+
+            <ul>
+                <li><strong>Основи</strong> ($AD$ і $BC$) — паралельні сторони ($BC \parallel AD$). Зазвичай більшу
+                    основу позначають $a$, меншу — $b$.</li>
+                <li><strong>Бічні сторони</strong> ($AB$ і $CD$) — непаралельні сторони ($AB \nparallel CD$).</li>
+                <li><strong>Висота</strong> ($BH$ або $h$) — перпендикуляр, проведений із будь-якої точки однієї основи
+                    до прямої, що містить другу основу.</li>
+                <li><strong>Діагоналі</strong> — відрізки $AC$ і $BD$, що сполучають протилежні вершини.</li>
+            </ul>
+
+            <figure class="example-figure">
+                <svg width="360" height="225" viewBox="0 0 360 225" style="max-width: 100%; height: auto;"
+                    xmlns="http://www.w3.org/2000/svg">
+                    <!-- Трапеція -->
+                    <polygon points="50,180 310,180 240,55 110,55" fill="#dbeafe" fill-opacity="0.5" stroke="#2563eb"
+                        stroke-width="2.5" />
+
+                    <!-- Позначки паралельності основ -->
+                    <polyline points="170,50 179,55 170,60" fill="none" stroke="#2563eb" stroke-width="2" />
+                    <polyline points="180,175 189,180 180,185" fill="none" stroke="#2563eb" stroke-width="2" />
+
+                    <!-- Висота BH -->
+                    <line x1="110" y1="55" x2="110" y2="180" stroke="#dc2626" stroke-width="2" stroke-dasharray="5,4" />
+                    <rect x="110" y="165" width="15" height="15" fill="none" stroke="#dc2626" stroke-width="1.8" />
+
+                    <!-- Вершини -->
+                    <circle cx="50" cy="180" r="3.5" fill="#1e293b" />
+                    <circle cx="310" cy="180" r="3.5" fill="#1e293b" />
+                    <circle cx="240" cy="55" r="3.5" fill="#1e293b" />
+                    <circle cx="110" cy="55" r="3.5" fill="#1e293b" />
+                    <circle cx="110" cy="180" r="3" fill="#dc2626" />
+
+                    <!-- Підписи вершин -->
+                    <text x="33" y="196" font-size="16" font-weight="700" fill="#1e293b">A</text>
+                    <text x="315" y="196" font-size="16" font-weight="700" fill="#1e293b">D</text>
+                    <text x="95" y="47" font-size="16" font-weight="700" fill="#1e293b">B</text>
+                    <text x="242" y="47" font-size="16" font-weight="700" fill="#1e293b">C</text>
+                    <text x="103" y="203" font-size="15" font-weight="700" fill="#dc2626">H</text>
+
+                    <!-- Підписи сторін та висоти -->
+                    <text x="175" y="38" font-size="14" font-weight="600" fill="#1e293b" text-anchor="middle">b (менша
+                        основа)</text>
+                    <text x="215" y="203" font-size="14" font-weight="600" fill="#1e293b" text-anchor="middle">a (більша
+                        основа)</text>
+                    <text x="120" y="122" font-size="16" font-weight="700" fill="#dc2626">h</text>
+                    <text x="64" y="118" font-size="15" font-weight="600" fill="#475569">c</text>
+                    <text x="283" y="118" font-size="15" font-weight="600" fill="#475569">d</text>
+                </svg>
+                <figcaption>Трапеція $ABCD$: основи $AD \parallel BC$, бічні сторони $AB$ і $CD$, висота $BH = h$
+                </figcaption>
+            </figure>
+
+            <h3>Властивості будь-якої трапеції</h3>
+            <ul>
+                <li>Сума кутів, прилеглих до <strong>кожної бічної сторони</strong>, дорівнює $180°$ (внутрішні
+                    односторонні кути при $BC \parallel AD$):
+                    $$\angle A + \angle B = 180°, \qquad \angle C + \angle D = 180°$$</li>
+                <li>Сума всіх чотирьох кутів дорівнює $360°$.</li>
+                <li>Діагоналі $AC$ і $BD$, перетинаючись у точці $O$, утворюють <strong>подібні трикутники</strong> при
+                    основах ($\triangle BOC \sim \triangle DOA$ за двома кутами):
+                    $$\dfrac{BO}{OD} = \dfrac{CO}{OA} = \dfrac{BC}{AD}$$</li>
+                <li>Трикутники, утворені діагоналями при бічних сторонах, <strong>рівновеликі</strong> (мають рівні
+                    площі): $S_{\triangle AOB} = S_{\triangle COD}$.</li>
+            </ul>
+
+            <div class="warning">
+                <span class="warning-icon">⚠️</span>
+                <div class="warning-text">
+                    <strong>Увага!</strong> Сума $180°$ виконується саме для кутів при <strong>бічній стороні</strong>
+                    ($\angle A + \angle B = 180°$), а <strong>не</strong> при основі! Крім того, на відміну від
+                    паралелограма, діагоналі трапеції точкою перетину <strong>не діляться навпіл</strong>.
+                </div>
+            </div>
+
+            <h2>2. Види трапецій</h2>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; margin: 16px 0;">
+
+                <!-- Довільна -->
+                <figure class="example-figure" style="margin: 0;">
+                    <svg width="250" height="170" viewBox="0 0 250 170" style="max-width: 100%; height: auto;"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <polygon points="20,140 230,140 145,35 65,35" fill="#dbeafe" fill-opacity="0.5" stroke="#2563eb"
+                            stroke-width="2.2" />
+                        <polyline points="101,31 108,35 101,39" fill="none" stroke="#2563eb" stroke-width="1.8" />
+                        <polyline points="121,136 128,140 121,144" fill="none" stroke="#2563eb" stroke-width="1.8" />
+                        <text x="10" y="156" font-size="14" font-weight="700" fill="#1e293b">A</text>
+                        <text x="232" y="156" font-size="14" font-weight="700" fill="#1e293b">D</text>
+                        <text x="53" y="28" font-size="14" font-weight="700" fill="#1e293b">B</text>
+                        <text x="148" y="28" font-size="14" font-weight="700" fill="#1e293b">C</text>
+                    </svg>
+                    <figcaption style="max-width: 240px;"><strong>Довільна</strong> — бічні сторони різні ($AB \neq
+                        CD$).</figcaption>
+                </figure>
+
+                <!-- Рівнобічна -->
+                <figure class="example-figure" style="margin: 0;">
+                    <svg width="250" height="170" viewBox="0 0 250 170" style="max-width: 100%; height: auto;"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <polygon points="20,140 230,140 180,35 70,35" fill="#dcfce7" fill-opacity="0.55"
+                            stroke="#16a34a" stroke-width="2.2" />
+                        <!-- Позначки рівності бічних сторін -->
+                        <line x1="38.7" y1="84.5" x2="51.3" y2="90.5" stroke="#dc2626" stroke-width="2.2" />
+                        <line x1="198.7" y1="90.5" x2="211.3" y2="84.5" stroke="#dc2626" stroke-width="2.2" />
+                        <!-- Кути при більшій основі -->
+                        <path d="M 44 140 A 24 24 0 0 0 30.3 118.3" fill="none" stroke="#9333ea" stroke-width="1.8" />
+                        <path d="M 206 140 A 24 24 0 0 1 219.7 118.3" fill="none" stroke="#9333ea" stroke-width="1.8" />
+                        <!-- Кути при меншій основі -->
+                        <path d="M 88 35 A 18 18 0 0 1 62.3 51.2" fill="none" stroke="#f59e0b" stroke-width="1.6" />
+                        <path d="M 93 35 A 23 23 0 0 1 60.1 55.7" fill="none" stroke="#f59e0b" stroke-width="1.6" />
+                        <path d="M 162 35 A 18 18 0 0 0 187.7 51.2" fill="none" stroke="#f59e0b" stroke-width="1.6" />
+                        <path d="M 157 35 A 23 23 0 0 0 189.9 55.7" fill="none" stroke="#f59e0b" stroke-width="1.6" />
+                        <text x="10" y="156" font-size="14" font-weight="700" fill="#1e293b">A</text>
+                        <text x="232" y="156" font-size="14" font-weight="700" fill="#1e293b">D</text>
+                        <text x="58" y="28" font-size="14" font-weight="700" fill="#1e293b">B</text>
+                        <text x="182" y="28" font-size="14" font-weight="700" fill="#1e293b">C</text>
+                    </svg>
+                    <figcaption style="max-width: 240px;"><strong>Рівнобічна</strong> — бічні сторони рівні ($AB = CD$).
+                    </figcaption>
+                </figure>
+
+                <!-- Прямокутна -->
+                <figure class="example-figure" style="margin: 0;">
+                    <svg width="250" height="170" viewBox="0 0 250 170" style="max-width: 100%; height: auto;"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <polygon points="35,140 225,140 155,35 35,35" fill="#fef3c7" fill-opacity="0.6" stroke="#d97706"
+                            stroke-width="2.2" />
+                        <rect x="35" y="125" width="15" height="15" fill="none" stroke="#dc2626" stroke-width="1.8" />
+                        <rect x="35" y="35" width="15" height="15" fill="none" stroke="#dc2626" stroke-width="1.8" />
+                        <text x="18" y="92" font-size="15" font-weight="700" fill="#dc2626">h</text>
+                        <text x="20" y="156" font-size="14" font-weight="700" fill="#1e293b">A</text>
+                        <text x="227" y="156" font-size="14" font-weight="700" fill="#1e293b">D</text>
+                        <text x="22" y="28" font-size="14" font-weight="700" fill="#1e293b">B</text>
+                        <text x="158" y="28" font-size="14" font-weight="700" fill="#1e293b">C</text>
+                    </svg>
+                    <figcaption style="max-width: 240px;"><strong>Прямокутна</strong> — одна бічна сторона
+                        перпендикулярна до основ ($\angle A = \angle B = 90°$).</figcaption>
+                </figure>
+            </div>
+
+            <table style="width:100%; border-collapse: collapse; margin: 16px 0;">
+                <tr style="background: #f1f5f9;">
+                    <td style="padding: 10px; border: 1px solid #e2e8f0;"><strong>Вид трапеції</strong></td>
+                    <td style="padding: 10px; border: 1px solid #e2e8f0;"><strong>Особливі властивості та ознаки</strong>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #e2e8f0;"><strong>Рівнобічна</strong><br>($AB = CD$)
+                    </td>
+                    <td style="padding: 10px; border: 1px solid #e2e8f0;">
+                        <ul style="margin: 0; padding-left: 18px;">
+                            <li>Кути при кожній основі рівні: $\angle A = \angle D$, $\angle B = \angle C$.</li>
+                            <li>Діагоналі рівні: $AC = BD$.</li>
+                            <li>Сума протилежних кутів дорівнює $180°$: $\angle A + \angle C = \angle B + \angle D =
+                                180°$.</li>
+                            <li><em>Ознаки:</em> якщо в трапеції рівні кути при основі, або рівні діагоналі, або навколо
+                                неї можна описати коло — вона рівнобічна.</li>
+                        </ul>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #e2e8f0;"><strong>Прямокутна</strong><br>($\angle A =
+                        \angle B = 90°$)</td>
+                    <td style="padding: 10px; border: 1px solid #e2e8f0;">
+                        <ul style="margin: 0; padding-left: 18px;">
+                            <li>Бічна сторона, перпендикулярна до основ, є висотою: $AB = h$.</li>
+                            <li>Висота $CH$ ділить трапецію на прямокутник $ABCH$ ($AH = BC = b$) і прямокутний
+                                трикутник $CHD$ з катетами $CH = h$, $HD = a - b$ та гіпотенузою $CD$.</li>
+                            <li>Для похилої сторони: $\angle C + \angle D = 180°$.</li>
+                        </ul>
+                    </td>
+                </tr>
+            </table>
+
+            <h3>Важлива властивість висоти рівнобічної трапеції</h3>
+            <p>Висота $BH$, проведена з вершини тупого кута рівнобічної трапеції на більшу основу $AD$, ділить її на два
+                відрізки:</p>
+            <div class="formula">
+                <p>$$AH = \dfrac{a - b}{2}, \qquad HD = \dfrac{a + b}{2}$$</p>
+            </div>
+            <p>Зверніть увагу: <strong>більший відрізок $HD$ дорівнює півсумі основ</strong> (середній лінії трапеції).
+            </p>
+
+            <figure class="example-figure">
+                <svg width="380" height="215" viewBox="0 0 380 215" style="max-width: 100%; height: auto;"
+                    xmlns="http://www.w3.org/2000/svg">
+                    <!-- Трапеція -->
+                    <polygon points="45,150 335,150 270,45 110,45" fill="#dcfce7" fill-opacity="0.45" stroke="#16a34a"
+                        stroke-width="2.3" />
+                    <!-- Висоти BH і CK -->
+                    <line x1="110" y1="45" x2="110" y2="150" stroke="#dc2626" stroke-width="2" stroke-dasharray="5,4" />
+                    <line x1="270" y1="45" x2="270" y2="150" stroke="#dc2626" stroke-width="2" stroke-dasharray="5,4" />
+                    <rect x="110" y="136" width="14" height="14" fill="none" stroke="#dc2626" stroke-width="1.6" />
+                    <rect x="256" y="136" width="14" height="14" fill="none" stroke="#dc2626" stroke-width="1.6" />
+                    <!-- Вершини -->
+                    <circle cx="45" cy="150" r="3" fill="#1e293b" />
+                    <circle cx="335" cy="150" r="3" fill="#1e293b" />
+                    <circle cx="110" cy="150" r="3" fill="#dc2626" />
+                    <circle cx="270" cy="150" r="3" fill="#dc2626" />
+                    <text x="30" y="155" font-size="15" font-weight="700" fill="#1e293b">A</text>
+                    <text x="341" y="155" font-size="15" font-weight="700" fill="#1e293b">D</text>
+                    <text x="98" y="38" font-size="15" font-weight="700" fill="#1e293b">B</text>
+                    <text x="272" y="38" font-size="15" font-weight="700" fill="#1e293b">C</text>
+                    <text x="104" y="131" font-size="13" font-weight="700" fill="#dc2626" dx="-12">H</text>
+                    <text x="276" y="131" font-size="13" font-weight="700" fill="#dc2626">K</text>
+                    <!-- Підписи довжин -->
+                    <text x="190" y="36" font-size="15" font-weight="700" fill="#1e293b" text-anchor="middle">b</text>
+                    <text x="64" y="95" font-size="15" font-weight="600" fill="#16a34a">c</text>
+                    <text x="309" y="95" font-size="15" font-weight="600" fill="#16a34a">c</text>
+                    <text x="119" y="102" font-size="14" font-weight="700" fill="#dc2626">h</text>
+                    <text x="77" y="169" font-size="13" font-weight="600" fill="#2563eb"
+                        text-anchor="middle">(a − b)/2</text>
+                    <text x="190" y="169" font-size="14" font-weight="700" fill="#1e293b" text-anchor="middle">b</text>
+                    <text x="302" y="169" font-size="13" font-weight="600" fill="#2563eb"
+                        text-anchor="middle">(a − b)/2</text>
+                    <!-- Дужка під HD -->
+                    <polyline points="110,183 110,189 335,189 335,183" fill="none" stroke="#9333ea"
+                        stroke-width="1.8" />
+                    <text x="222" y="206" font-size="14" font-weight="700" fill="#9333ea" text-anchor="middle">HD = (a +
+                        b)/2</text>
+                </svg>
+                <figcaption>Висоти рівнобічної трапеції: $AH = KD = \dfrac{a - b}{2}$, $HD = \dfrac{a + b}{2}$
+                </figcaption>
+            </figure>
+
+            <h2>3. Середня лінія трапеції</h2>
+
+            <p><strong>Середня лінія трапеції</strong> ($MN$) — відрізок, що сполучає середини її бічних сторін.</p>
+
+            <ul>
+                <li>Середня лінія <strong>паралельна основам</strong>: $MN \parallel AD \parallel BC$.</li>
+                <li>Середня лінія дорівнює <strong>півсумі основ</strong>:</li>
+            </ul>
+            <div class="formula">
+                <p>$$m = MN = \dfrac{a + b}{2}$$</p>
+            </div>
+
+            <figure class="example-figure">
+                <svg width="360" height="200" viewBox="0 0 360 200" style="max-width: 100%; height: auto;"
+                    xmlns="http://www.w3.org/2000/svg">
+                    <!-- Трапеція -->
+                    <polygon points="40,155 320,155 245,45 95,45" fill="#dbeafe" fill-opacity="0.45" stroke="#2563eb"
+                        stroke-width="2.3" />
+                    <!-- Діагоналі -->
+                    <line x1="40" y1="155" x2="245" y2="45" stroke="#64748b" stroke-width="1.5"
+                        stroke-dasharray="5,4" />
+                    <line x1="95" y1="45" x2="320" y2="155" stroke="#64748b" stroke-width="1.5"
+                        stroke-dasharray="5,4" />
+                    <!-- Середня лінія MN -->
+                    <line x1="67.5" y1="100" x2="282.5" y2="100" stroke="#16a34a" stroke-width="2.5" />
+                    <!-- Відрізок EF між діагоналями -->
+                    <line x1="142.5" y1="100" x2="207.5" y2="100" stroke="#dc2626" stroke-width="3.8" />
+                    <!-- Позначки рівності половин бічних сторін -->
+                    <line x1="48.4" y1="124.8" x2="59.1" y2="130.2" stroke="#1e293b" stroke-width="2" />
+                    <line x1="75.9" y1="69.8" x2="86.6" y2="75.2" stroke="#1e293b" stroke-width="2" />
+                    <line x1="257.8" y1="73.5" x2="266.8" y2="67.3" stroke="#1e293b" stroke-width="2" />
+                    <line x1="260.7" y1="77.7" x2="269.7" y2="71.5" stroke="#1e293b" stroke-width="2" />
+                    <line x1="295.3" y1="128.5" x2="304.3" y2="122.3" stroke="#1e293b" stroke-width="2" />
+                    <line x1="298.2" y1="132.7" x2="307.2" y2="126.5" stroke="#1e293b" stroke-width="2" />
+                    <!-- Точки -->
+                    <circle cx="67.5" cy="100" r="3.5" fill="#16a34a" />
+                    <circle cx="282.5" cy="100" r="3.5" fill="#16a34a" />
+                    <circle cx="142.5" cy="100" r="3.5" fill="#dc2626" />
+                    <circle cx="207.5" cy="100" r="3.5" fill="#dc2626" />
+                    <!-- Підписи -->
+                    <text x="25" y="172" font-size="15" font-weight="700" fill="#1e293b">A</text>
+                    <text x="323" y="172" font-size="15" font-weight="700" fill="#1e293b">D</text>
+                    <text x="84" y="37" font-size="15" font-weight="700" fill="#1e293b">B</text>
+                    <text x="247" y="37" font-size="15" font-weight="700" fill="#1e293b">C</text>
+                    <text x="46" y="105" font-size="15" font-weight="700" fill="#16a34a">M</text>
+                    <text x="291" y="105" font-size="15" font-weight="700" fill="#16a34a">N</text>
+                    <text x="136" y="121" font-size="14" font-weight="700" fill="#dc2626" stroke="#ffffff"
+                        stroke-width="4" paint-order="stroke fill">E</text>
+                    <text x="203" y="121" font-size="14" font-weight="700" fill="#dc2626" stroke="#ffffff"
+                        stroke-width="4" paint-order="stroke fill">F</text>
+                    <text x="175" y="92" font-size="13" font-weight="700" fill="#dc2626" text-anchor="middle"
+                        stroke="#ffffff" stroke-width="4" paint-order="stroke fill">EF</text>
+                    <text x="170" y="36" font-size="15" font-weight="700" fill="#1e293b" text-anchor="middle">b</text>
+                    <text x="180" y="174" font-size="15" font-weight="700" fill="#1e293b" text-anchor="middle">a</text>
+                </svg>
+                <figcaption>Середня лінія $MN = \dfrac{a + b}{2}$ та її відрізок між діагоналями $EF$
+                </figcaption>
+            </figure>
+
+            <div class="remember">
+                <span class="remember-icon">💡</span>
+                <div class="remember-text">
+                    <strong>Частий факт на НМТ:</strong> діагоналі ділять середню лінію $MN$ на три відрізки: $ME = FN =
+                    \dfrac{b}{2}$ (як середні лінії $\triangle ABC$ і $\triangle BCD$), а відрізок <strong>між
+                        діагоналями</strong> дорівнює <strong>піврізниці основ</strong> ($a &gt; b$):
+                    $$EF = \dfrac{a - b}{2}$$
+                </div>
+            </div>
+
+            <h2>4. Площа трапеції</h2>
+
+            <figure class="example-figure">
+                <svg width="340" height="200" viewBox="0 0 340 200" style="max-width: 100%; height: auto;"
+                    xmlns="http://www.w3.org/2000/svg">
+                    <polygon points="45,160 295,160 230,45 100,45" fill="#dbeafe" fill-opacity="0.55" stroke="#2563eb"
+                        stroke-width="2.4" />
+                    <line x1="72.5" y1="102.5" x2="262.5" y2="102.5" stroke="#16a34a" stroke-width="2"
+                        stroke-dasharray="6,4" />
+                    <line x1="100" y1="45" x2="100" y2="160" stroke="#dc2626" stroke-width="2.2" />
+                    <rect x="100" y="146" width="14" height="14" fill="none" stroke="#dc2626" stroke-width="1.6" />
+                    <circle cx="100" cy="160" r="3" fill="#dc2626" />
+                    <text x="30" y="175" font-size="15" font-weight="700" fill="#1e293b">A</text>
+                    <text x="299" y="175" font-size="15" font-weight="700" fill="#1e293b">D</text>
+                    <text x="89" y="38" font-size="15" font-weight="700" fill="#1e293b">B</text>
+                    <text x="232" y="38" font-size="15" font-weight="700" fill="#1e293b">C</text>
+                    <text x="94" y="179" font-size="14" font-weight="700" fill="#dc2626">H</text>
+                    <text x="165" y="35" font-size="15" font-weight="700" fill="#1e293b" text-anchor="middle">b</text>
+                    <text x="175" y="182" font-size="15" font-weight="700" fill="#1e293b" text-anchor="middle">a</text>
+                    <text x="195" y="95" font-size="15" font-weight="700" fill="#16a34a">m</text>
+                    <text x="109" y="130" font-size="15" font-weight="700" fill="#dc2626">h</text>
+                </svg>
+                <figcaption>До формул площі трапеції: основи $a, b$, середня лінія $m$, висота $h$</figcaption>
+            </figure>
+
+            <p><strong>Основна формула</strong> (через основи та висоту):</p>
+            <div class="formula">
+                <p>$$S = \dfrac{a + b}{2} \cdot h$$</p>
+            </div>
+
+            <p><strong>Через середню лінію та висоту</strong> (оскільки $m = \dfrac{a+b}{2}$):</p>
+            <div class="formula">
+                <p>$$S = m \cdot h$$</p>
+            </div>
+
+            <p><strong>Через діагоналі та кут між ними</strong> (як для будь-якого опуклого чотирикутника):</p>
+            <div class="formula">
+                <p>$$S = \dfrac{1}{2} d_1 \cdot d_2 \cdot \sin\varphi$$</p>
+            </div>
+
+            <div class="remember">
+                <span class="remember-icon">💡</span>
+                <div class="remember-text">
+                    <strong>Особливий випадок для НМТ:</strong> якщо в <strong>рівнобічній</strong> трапеції діагоналі
+                    взаємно перпендикулярні ($AC \perp BD$), то її висота дорівнює середній лінії ($h = m =
+                    \dfrac{a+b}{2}$), а площа обчислюється просто:
+                    $$S = h^2 = m^2 = \left(\dfrac{a + b}{2}\right)^2$$
+                </div>
+            </div>
+
+            <h2>5. Коло та трапеція. Основні додаткові побудови</h2>
+
+            <h3>Вписане та описане кола</h3>
+            <div class="lesson-block">
+                <p><strong>1. Вписане коло</strong> (дотикається до всіх чотирьох сторін):</p>
+                <ul>
+                    <li>У трапецію можна вписати коло тоді й лише тоді, коли <strong>суми протилежних сторін
+                            рівні</strong>:
+                        $$a + b = c + d$$</li>
+                    <li><strong>Радіус вписаного кола</strong> дорівнює половині висоти трапеції: $r = \dfrac{h}{2}$,
+                        тобто $h = 2r$.</li>
+                    <li>Для <strong>рівнобічної</strong> трапеції з вписаним колом: $c = \dfrac{a + b}{2} = m$, а висота
+                        $h = \sqrt{a \cdot b}$ (звідки $r = \dfrac{\sqrt{ab}}{2}$).</li>
+                </ul>
+            </div>
+
+            <div class="lesson-block">
+                <p><strong>2. Описане коло</strong> (проходить через усі чотири вершини):</p>
+                <ul>
+                    <li>Навколо трапеції можна описати коло тоді й лише тоді, коли вона <strong>рівнобічна</strong>
+                        (оскільки $\angle A + \angle C = 180°$ і $\angle C + \angle D = 180° \Rightarrow \angle A =
+                        \angle D$).</li>
+                </ul>
+            </div>
+
+            <figure class="example-figure">
+                <svg width="320" height="215" viewBox="0 0 320 215" style="max-width: 100%; height: auto;"
+                    xmlns="http://www.w3.org/2000/svg">
+                    <!-- Рівнобічна трапеція (a=200, b=72, h=120, c=136 — точний дотик) -->
+                    <polygon points="60,170 260,170 196,50 124,50" fill="#dbeafe" fill-opacity="0.35" stroke="#2563eb"
+                        stroke-width="2.3" />
+                    <!-- Вписане коло r=60 -->
+                    <circle cx="160" cy="110" r="60" fill="#dcfce7" fill-opacity="0.45" stroke="#16a34a"
+                        stroke-width="2.2" />
+                    <!-- Діаметр = висота -->
+                    <line x1="160" y1="50" x2="160" y2="170" stroke="#dc2626" stroke-width="2" stroke-dasharray="5,4" />
+                    <rect x="160" y="50" width="12" height="12" fill="none" stroke="#dc2626" stroke-width="1.5" />
+                    <rect x="160" y="158" width="12" height="12" fill="none" stroke="#dc2626" stroke-width="1.5" />
+                    <!-- Точки дотику і центр -->
+                    <circle cx="160" cy="110" r="3.5" fill="#1e293b" />
+                    <circle cx="160" cy="50" r="3" fill="#dc2626" />
+                    <circle cx="160" cy="170" r="3" fill="#dc2626" />
+                    <circle cx="107.1" cy="81.8" r="3" fill="#16a34a" />
+                    <circle cx="212.9" cy="81.8" r="3" fill="#16a34a" />
+                    <!-- Підписи -->
+                    <text x="44" y="182" font-size="15" font-weight="700" fill="#1e293b">A</text>
+                    <text x="265" y="182" font-size="15" font-weight="700" fill="#1e293b">D</text>
+                    <text x="111" y="42" font-size="15" font-weight="700" fill="#1e293b">B</text>
+                    <text x="200" y="42" font-size="15" font-weight="700" fill="#1e293b">C</text>
+                    <text x="142" y="115" font-size="14" font-weight="700" fill="#1e293b">O</text>
+                    <text x="168" y="85" font-size="14" font-weight="700" fill="#dc2626">r</text>
+                    <text x="168" y="143" font-size="14" font-weight="700" fill="#dc2626">r</text>
+                    <text x="160" y="36" font-size="15" font-weight="700" fill="#1e293b" text-anchor="middle">b</text>
+                    <text x="160" y="192" font-size="15" font-weight="700" fill="#1e293b" text-anchor="middle">a</text>
+                    <text x="76" y="112" font-size="15" font-weight="600" fill="#2563eb">c</text>
+                    <text x="236" y="112" font-size="15" font-weight="600" fill="#2563eb">c</text>
+                </svg>
+                <figcaption>Коло, вписане в рівнобічну трапецію: $a + b = 2c$, $h = 2r$</figcaption>
+            </figure>
+
+            <h3>Три типові додаткові побудови</h3>
+            <ol>
+                <li><strong>Провести висоти з вершин меншої основи</strong> (або одну в прямокутній трапеції) —
+                    розбиває фігуру на прямокутник і прямокутний(і) трикутник(и).</li>
+                <li><strong>Провести відрізок, паралельний бічній стороні</strong> ($CK \parallel AB$) — отримуємо
+                    паралелограм $ABCK$ і трикутник $KCD$ зі сторонами $c$, $d$ і $a - b$.</li>
+                <li><strong>Провести відрізок, паралельний діагоналі</strong> ($CE \parallel BD$ до перетину з
+                    продовженням $AD$) — отримуємо трикутник $ACE$ зі сторонами $d_1$, $d_2$ і $a + b$, площа якого
+                    дорівнює площі самої трапеції.</li>
+            </ol>
+
+            <figure class="example-figure">
+                <svg width="340" height="190" viewBox="0 0 340 190" style="max-width: 100%; height: auto;"
+                    xmlns="http://www.w3.org/2000/svg">
+                    <!-- Паралелограм ABCK -->
+                    <polygon points="40,145 140,145 195,45 95,45" fill="#dbeafe" fill-opacity="0.45" stroke="none" />
+                    <!-- Трикутник KCD -->
+                    <polygon points="140,145 300,145 195,45" fill="#dcfce7" fill-opacity="0.6" stroke="none" />
+                    <!-- Зовнішній контур трапеції -->
+                    <polygon points="40,145 300,145 195,45 95,45" fill="none" stroke="#2563eb" stroke-width="2.3" />
+                    <!-- Відрізок CK || AB -->
+                    <line x1="195" y1="45" x2="140" y2="145" stroke="#16a34a" stroke-width="2.3"
+                        stroke-dasharray="6,4" />
+                    <circle cx="140" cy="145" r="3" fill="#16a34a" />
+                    <!-- Підписи -->
+                    <text x="25" y="162" font-size="15" font-weight="700" fill="#1e293b">A</text>
+                    <text x="135" y="165" font-size="15" font-weight="700" fill="#16a34a">K</text>
+                    <text x="303" y="162" font-size="15" font-weight="700" fill="#1e293b">D</text>
+                    <text x="84" y="37" font-size="15" font-weight="700" fill="#1e293b">B</text>
+                    <text x="197" y="37" font-size="15" font-weight="700" fill="#1e293b">C</text>
+                    <text x="145" y="36" font-size="14" font-weight="600" fill="#1e293b" text-anchor="middle">b</text>
+                    <text x="90" y="165" font-size="14" font-weight="600" fill="#1e293b" text-anchor="middle">b</text>
+                    <text x="220" y="165" font-size="14" font-weight="600" fill="#16a34a" text-anchor="middle">a −
+                        b</text>
+                    <text x="53" y="96" font-size="14" font-weight="600" fill="#2563eb">c</text>
+                    <text x="171" y="102" font-size="14" font-weight="600" fill="#16a34a">c</text>
+                    <text x="255" y="92" font-size="14" font-weight="600" fill="#2563eb">d</text>
+                </svg>
+                <figcaption>Додаткова побудова $CK \parallel AB$: паралелограм $ABCK$ і $\triangle KCD$</figcaption>
+            </figure>
+
+            <h2>6. Приклади</h2>
 
             <div class="example">
-                <div class="example-title">Приклад 1</div>
-                <p><em>Умова прикладу.</em></p>
+                <div class="example-title">Приклад 1. Кути трапеції</div>
+                <p>У трапеції $ABCD$ ($BC \parallel AD$) відомо, що $\angle A = 54°$, $\angle C = 112°$. Знайдіть
+                    $\angle B$ і $\angle D$.</p>
                 <p><strong>Розв'язання:</strong></p>
-                <p><em>Покрокове розв'язання.</em></p>
-                <p><strong>Відповідь:</strong> ...</p>
+                <p>Сума кутів, прилеглих до бічної сторони трапеції, дорівнює $180°$:</p>
+                <p>$\angle B = 180° - \angle A = 180° - 54° = 126°$.</p>
+                <p>$\angle D = 180° - \angle C = 180° - 112° = 68°$.</p>
+                <p><strong>Відповідь:</strong> $\angle B = 126°$, $\angle D = 68°$.</p>
+            </div>
+
+            <div class="example">
+                <div class="example-title">Приклад 2. Середня лінія трапеції</div>
+                <p>Основи трапеції дорівнюють $8$ см і $14$ см. Знайдіть її середню лінію.</p>
+                <p><strong>Розв'язання:</strong></p>
+                <p>$m = \dfrac{a + b}{2} = \dfrac{8 + 14}{2} = \dfrac{22}{2} = 11$ см.</p>
+                <p><strong>Відповідь:</strong> $11$ см.</p>
+            </div>
+
+            <div class="example">
+                <div class="example-title">Приклад 3. Знаходження основи за середньою лінією</div>
+                <p>Середня лінія трапеції дорівнює $13$ см, а одна з її основ — $9$ см. Знайдіть другу основу.</p>
+                <p><strong>Розв'язання:</strong></p>
+                <p>Позначимо невідому основу через $x$. Тоді $\dfrac{9 + x}{2} = 13 \Rightarrow 9 + x = 26 \Rightarrow
+                    x = 17$ см.</p>
+                <p><strong>Відповідь:</strong> $17$ см.</p>
+            </div>
+
+            <div class="example">
+                <div class="example-title">Приклад 4. Площа трапеції</div>
+                <p>Основи трапеції дорівнюють $7$ см і $15$ см, а висота — $6$ см. Знайдіть площу трапеції.</p>
+                <p><strong>Розв'язання:</strong></p>
+                <p>$S = \dfrac{a + b}{2} \cdot h = \dfrac{7 + 15}{2} \cdot 6 = 11 \cdot 6 = 66$ см².</p>
+                <p><strong>Відповідь:</strong> $66$ см².</p>
+            </div>
+
+            <div class="example">
+                <div class="example-title">Приклад 5. Площа рівнобічної трапеції</div>
+                <p>Основи рівнобічної трапеції дорівнюють $10$ см і $22$ см, а бічна сторона — $10$ см. Знайдіть площу
+                    трапеції.</p>
+                <p><strong>Розв'язання:</strong></p>
+                <p>Опустимо висоту $BH$ на більшу основу $AD$. За властивістю рівнобічної трапеції:</p>
+                <p>$AH = \dfrac{22 - 10}{2} = 6$ см.</p>
+                <p>Із прямокутного трикутника $ABH$ за теоремою Піфагора:</p>
+                <p>$h = BH = \sqrt{AB^2 - AH^2} = \sqrt{10^2 - 6^2} = \sqrt{100 - 36} = \sqrt{64} = 8$ см.</p>
+                <p>Тоді площа: $S = \dfrac{10 + 22}{2} \cdot 8 = 16 \cdot 8 = 128$ см².</p>
+                <p><strong>Відповідь:</strong> $128$ см².</p>
+            </div>
+
+            <div class="example">
+                <div class="example-title">Приклад 6. Прямокутна трапеція</div>
+                <p>У прямокутній трапеції $ABCD$ ($\angle A = \angle B = 90°$) основи дорівнюють $8$ см і $13$ см, а
+                    більша бічна сторона — $13$ см. Знайдіть периметр і площу трапеції.</p>
+                <p><strong>Розв'язання:</strong></p>
+                <p>Проведемо висоту $CH$ на основу $AD$. Тоді $AH = BC = 8$ см, отже $HD = 13 - 8 = 5$ см.</p>
+                <p>Із прямокутного $\triangle CHD$ ($CD = 13$ см, $HD = 5$ см) за теоремою Піфагора:</p>
+                <p>$h = CH = \sqrt{13^2 - 5^2} = \sqrt{169 - 25} = \sqrt{144} = 12$ см. Отже, $AB = 12$ см.</p>
+                <p>$P = 8 + 13 + 12 + 13 = 46$ см.</p>
+                <p>$S = \dfrac{8 + 13}{2} \cdot 12 = 21 \cdot 6 = 126$ см².</p>
+                <p><strong>Відповідь:</strong> $P = 46$ см, $S = 126$ см².</p>
+            </div>
+
+            <div class="example">
+                <div class="example-title">Приклад 7. Вписане коло в рівнобічну трапецію</div>
+                <p>У рівнобічну трапецію з основами $4$ см і $16$ см вписано коло. Знайдіть радіус цього кола та площу
+                    трапеції.</p>
+                <p><strong>Розв'язання:</strong></p>
+                <p>За умовою існування вписаного кола $2c = a + b \Rightarrow c = \dfrac{4 + 16}{2} = 10$ см.</p>
+                <p>Проведемо висоту $BH$. Тоді $AH = \dfrac{16 - 4}{2} = 6$ см.</p>
+                <p>$h = \sqrt{10^2 - 6^2} = 8$ см (той самий результат дає формула $h = \sqrt{a \cdot b} = \sqrt{4 \cdot
+                    16} = 8$ см).</p>
+                <p>Радіус вписаного кола: $r = \dfrac{h}{2} = \dfrac{8}{2} = 4$ см.</p>
+                <p>Площа: $S = \dfrac{4 + 16}{2} \cdot 8 = 10 \cdot 8 = 80$ см².</p>
+                <p><strong>Відповідь:</strong> $r = 4$ см, $S = 80$ см².</p>
+            </div>
+
+            <h2>7. Завдання з НМТ</h2>
+
+            <div class="example">
+                <div class="example-title">НМТ. Периметр трапеції з вписаним колом</div>
+                <p>У трапецію вписано коло. Довжини її бічних сторін дорівнюють $9$ см і $13$ см. Знайдіть периметр
+                    трапеції.</p>
+                <p><strong>Розв'язання:</strong></p>
+                <p>Оскільки в трапецію вписано коло, сума її основ дорівнює сумі бічних сторін:</p>
+                <p>$a + b = c + d = 9 + 13 = 22$ см.</p>
+                <p>$P = (a + b) + (c + d) = 22 + 22 = 44$ см.</p>
+                <p><strong>Відповідь:</strong> $44$ см.</p>
+            </div>
+
+            <div class="example">
+                <div class="example-title">НМТ. Рівнобічна трапеція з кутом $60°$</div>
+                <p>Більша основа рівнобічної трапеції дорівнює $18$ см, бічна сторона — $8$ см, а гострий кут при основі
+                    становить $60°$. Знайдіть меншу основу.</p>
+                <p><strong>Розв'язання:</strong></p>
+                <p>Проведемо висоти $BH$ і $CK$. Із прямокутного $\triangle ABH$ ($\angle A = 60°$, $AB = 8$ см):</p>
+                <p>$AH = AB \cdot \cos 60° = 8 \cdot \dfrac{1}{2} = 4$ см.</p>
+                <p>Оскільки трапеція рівнобічна, $KD = AH = 4$ см, отже $BC = HK = 18 - 2 \cdot 4 = 10$ см.</p>
+                <p><strong>Відповідь:</strong> $10$ см.</p>
+            </div>
+
+            <div class="example">
+                <div class="example-title">НМТ. Відрізок середньої лінії між діагоналями</div>
+                <p>Основи трапеції дорівнюють $6$ і $14$. Знайдіть довжину відрізка середньої лінії, що міститься між
+                    діагоналями трапеції.</p>
+                <p><strong>Розв'язання:</strong></p>
+                <p>За формулою: $EF = \dfrac{a - b}{2} = \dfrac{14 - 6}{2} = 4$.</p>
+                <p>(Або за теоремою про середню лінію трикутника: $MF = \dfrac{14}{2} = 7$, $ME = \dfrac{6}{2} = 3$,
+                    звідки $EF = 7 - 3 = 4$.)</p>
+                <p><strong>Відповідь:</strong> $4$.</p>
+            </div>
+
+            <div class="example">
+                <div class="example-title">НМТ. Подібність трикутників у трапеції</div>
+                <p>Діагоналі трапеції $ABCD$ ($BC \parallel AD$) перетинаються в точці $O$. Знайдіть довжину діагоналі
+                    $BD$, якщо $BC = 6$ см, $AD = 12$ см, $BO = 4$ см.</p>
+                <p><strong>Розв'язання:</strong></p>
+                <p>Трикутники $BOC$ і $DOA$ подібні, тому $\dfrac{BO}{OD} = \dfrac{BC}{AD}$.</p>
+                <p>$\dfrac{4}{OD} = \dfrac{6}{12} = \dfrac{1}{2} \Rightarrow OD = 8$ см.</p>
+                <p>$BD = BO + OD = 4 + 8 = 12$ см.</p>
+                <p><strong>Відповідь:</strong> $12$ см.</p>
+            </div>
+
+            <div class="example">
+                <div class="example-title">НМТ. Перпендикулярні діагоналі</div>
+                <p>Діагоналі рівнобічної трапеції взаємно перпендикулярні, а її висота дорівнює $9$ см. Знайдіть площу
+                    трапеції.</p>
+                <p><strong>Розв'язання:</strong></p>
+                <p>У рівнобічній трапеції з перпендикулярними діагоналями середня лінія дорівнює висоті: $m = h = 9$ см.
+                </p>
+                <p>$S = m \cdot h = h^2 = 9^2 = 81$ см².</p>
+                <p><strong>Відповідь:</strong> $81$ см².</p>
+            </div>
+
+            <div class="example">
+                <div class="example-title">НМТ. Прямокутна трапеція з кутом $45°$</div>
+                <p>У прямокутній трапеції менша основа дорівнює $7$ см, більша — $12$ см, а гострий кут становить $45°$.
+                    Знайдіть площу трапеції.</p>
+                <p><strong>Розв'язання:</strong></p>
+                <p>Проведемо висоту $CH$. Тоді $HD = 12 - 7 = 5$ см.</p>
+                <p>Оскільки в прямокутному $\triangle CHD$ гострий кут $\angle D = 45°$, цей трикутник рівнобедрений:
+                    $h = CH = HD = 5$ см.</p>
+                <p>$S = \dfrac{7 + 12}{2} \cdot 5 = \dfrac{19 \cdot 5}{2} = 47{,}5$ см².</p>
+                <p><strong>Відповідь:</strong> $47{,}5$ см².</p>
             </div>
 
             <!-- ===== ТЕСТ ===== -->
             <div class="test">
                 <div class="test-title">📝 Перевірте себе</div>
 
-                <!-- Питання 1: вибір варіанта -->
                 <div class="question">
-                    <p class="question-text">1. Текст питання?</p>
+                    <p class="question-text">1. Сума кутів трапеції, прилеглих до однієї бічної сторони, дорівнює...</p>
                     <div class="options">
-                        <button class="option" data-correct="false" onclick="checkChoice(this, false)">Варіант A</button>
-                        <button class="option" data-correct="true"  onclick="checkChoice(this, true)">Варіант B (правильний)</button>
-                        <button class="option" data-correct="false" onclick="checkChoice(this, false)">Варіант C</button>
-                        <button class="option" data-correct="false" onclick="checkChoice(this, false)">Варіант D</button>
+                        <button class="option" data-correct="false" onclick="checkChoice(this, false)">$90°$</button>
+                        <button class="option" data-correct="true" onclick="checkChoice(this, true)">$180°$</button>
+                        <button class="option" data-correct="false" onclick="checkChoice(this, false)">$270°$</button>
+                        <button class="option" data-correct="false" onclick="checkChoice(this, false)">$360°$</button>
                     </div>
                     <p class="feedback"></p>
                 </div>
 
-                <!-- Питання 2: введення відповіді -->
                 <div class="question">
-                    <p class="question-text">2. Текст питання? У відповідь запишіть число.</p>
+                    <p class="question-text">2. Основи трапеції дорівнюють $6$ см і $14$ см. Знайдіть її середню лінію.
+                        У відповідь запишіть число.</p>
                     <div class="input-answer">
-                        <input type="text" placeholder="Ваша відповідь">
-                        <button class="btn" onclick="checkInput(this, '0')">Перевірити</button>
-                    </div>
-                    <p class="feedback"></p>
-                </div>
-
-                <!-- Питання 3: введення + показати розв'язок -->
-                <div class="question">
-                    <p class="question-text">3. Текст питання?</p>
-                    <div class="input-answer">
-                        <input type="text" placeholder="Ваша відповідь">
-                        <button class="btn" onclick="checkInput(this, '0')">Перевірити</button>
+                        <input type="text" placeholder="см">
+                        <button class="btn" onclick="checkInput(this, '10')">Перевірити</button>
                         <button class="btn secondary" onclick="toggleSolution(this)">👁 Показати розв'язок</button>
                     </div>
                     <p class="feedback"></p>
                     <div class="solution">
                         <div class="solution-title">Розв'язання:</div>
-                        <p><em>Тут буде розв'язання.</em></p>
+                        <p>$m = \dfrac{6 + 14}{2} = 10$ см.</p>
+                        <p><strong>Відповідь:</strong> $10$.</p>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <p class="question-text">3. Яке твердження <strong>завжди</strong> виконується для рівнобічної
+                        трапеції?</p>
+                    <div class="options">
+                        <button class="option" data-correct="false" onclick="checkChoice(this, false)">Діагоналі
+                            перпендикулярні</button>
+                        <button class="option" data-correct="false" onclick="checkChoice(this, false)">Діагоналі
+                            діляться точкою перетину навпіл</button>
+                        <button class="option" data-correct="true" onclick="checkChoice(this, true)">Діагоналі
+                            рівні</button>
+                        <button class="option" data-correct="false" onclick="checkChoice(this, false)">Протилежні
+                            сторони попарно паралельні</button>
+                    </div>
+                    <p class="feedback"></p>
+                </div>
+
+                <div class="question">
+                    <p class="question-text">4. Середня лінія трапеції дорівнює $15$ см, а висота — $8$ см. Знайдіть
+                        площу трапеції. У відповідь запишіть число.</p>
+                    <div class="input-answer">
+                        <input type="text" placeholder="см²">
+                        <button class="btn" onclick="checkInput(this, '120')">Перевірити</button>
+                    </div>
+                    <p class="feedback"></p>
+                </div>
+
+                <div class="question">
+                    <p class="question-text">5. Основи трапеції дорівнюють $5$ см і $13$ см, а висота — $4$ см. Знайдіть
+                        площу трапеції.</p>
+                    <div class="options">
+                        <button class="option" data-correct="false" onclick="checkChoice(this, false)">$26$
+                            см²</button>
+                        <button class="option" data-correct="true" onclick="checkChoice(this, true)">$36$ см²</button>
+                        <button class="option" data-correct="false" onclick="checkChoice(this, false)">$52$
+                            см²</button>
+                        <button class="option" data-correct="false" onclick="checkChoice(this, false)">$72$
+                            см²</button>
+                    </div>
+                    <p class="feedback"></p>
+                </div>
+
+                <div class="question">
+                    <p class="question-text">6. У трапецію вписано коло радіуса $5$ см. Знайдіть висоту трапеції. У
+                        відповідь запишіть число.</p>
+                    <div class="input-answer">
+                        <input type="text" placeholder="см">
+                        <button class="btn" onclick="checkInput(this, '10')">Перевірити</button>
+                    </div>
+                    <p class="feedback"></p>
+                </div>
+
+                <div class="question">
+                    <p class="question-text">7. У трапецію вписано коло. Основи трапеції дорівнюють $8$ см і $14$ см.
+                        Чому дорівнює її периметр?</p>
+                    <div class="options">
+                        <button class="option" data-correct="false" onclick="checkChoice(this, false)">$22$ см</button>
+                        <button class="option" data-correct="false" onclick="checkChoice(this, false)">$30$ см</button>
+                        <button class="option" data-correct="true" onclick="checkChoice(this, true)">$44$ см</button>
+                        <button class="option" data-correct="false" onclick="checkChoice(this, false)">$48$ см</button>
+                    </div>
+                    <p class="feedback"></p>
+                </div>
+
+                <div class="question">
+                    <p class="question-text">8. Основи рівнобічної трапеції дорівнюють $12$ см і $24$ см, а бічна
+                        сторона — $10$ см. Знайдіть висоту трапеції. У відповідь запишіть число.</p>
+                    <div class="input-answer">
+                        <input type="text" placeholder="см">
+                        <button class="btn" onclick="checkInput(this, '8')">Перевірити</button>
+                        <button class="btn secondary" onclick="toggleSolution(this)">👁 Показати розв'язок</button>
+                    </div>
+                    <p class="feedback"></p>
+                    <div class="solution">
+                        <div class="solution-title">Розв'язання:</div>
+                        <p>Проведемо висоту $BH$: $AH = \dfrac{24 - 12}{2} = 6$ см.</p>
+                        <p>За теоремою Піфагора: $h = \sqrt{10^2 - 6^2} = \sqrt{100 - 36} = \sqrt{64} = 8$ см.</p>
+                        <p><strong>Відповідь:</strong> $8$.</p>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <p class="question-text">9. Діагоналі трапеції $ABCD$ ($BC \parallel AD$) перетинаються в точці $O$.
+                        Відомо, що $BC = 4$, $AD = 12$, $AO = 9$. Знайдіть $OC$.</p>
+                    <div class="options">
+                        <button class="option" data-correct="false" onclick="checkChoice(this, false)">$2$</button>
+                        <button class="option" data-correct="true" onclick="checkChoice(this, true)">$3$</button>
+                        <button class="option" data-correct="false" onclick="checkChoice(this, false)">$4$</button>
+                        <button class="option" data-correct="false" onclick="checkChoice(this, false)">$6$</button>
+                    </div>
+                    <p class="feedback"></p>
+                </div>
+
+                <div class="question">
+                    <p class="question-text">10. У прямокутній трапеції основи дорівнюють $9$ см і $15$ см, а гострий
+                        кут становить $45°$. Знайдіть площу трапеції. У відповідь запишіть число.</p>
+                    <div class="input-answer">
+                        <input type="text" placeholder="см²">
+                        <button class="btn" onclick="checkInput(this, '72')">Перевірити</button>
+                        <button class="btn secondary" onclick="toggleSolution(this)">👁 Показати розв'язок</button>
+                    </div>
+                    <p class="feedback"></p>
+                    <div class="solution">
+                        <div class="solution-title">Розв'язання:</div>
+                        <p>Висота $CH$ утворює прямокутний рівнобедрений $\triangle CHD$ ($\angle D = 45°$), отже $h =
+                            CH = HD = 15 - 9 = 6$ см.</p>
+                        <p>$S = \dfrac{9 + 15}{2} \cdot 6 = 12 \cdot 6 = 72$ см².</p>
+                        <p><strong>Відповідь:</strong> $72$.</p>
                     </div>
                 </div>
 
@@ -106,4 +794,5 @@
 
     <script src="../script.js"></script>
 </body>
+
 </html>
