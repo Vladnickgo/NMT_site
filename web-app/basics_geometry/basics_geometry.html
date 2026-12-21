@@ -1,0 +1,220 @@
+F
+<!doctype html>
+<html lang="uk">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <title>Найпростіші геометричні фігури</title>
+    <meta name="claude:search"
+        content="Інтерактивний конспект з геометрії українською: відрізки, кути, паралельні прямі, коло. Рухомі креслення та задачі з перевіркою відповідей.">
+    <style>
+        :root {
+            --bg: #f6f9fc;
+            --card: #fff;
+            --ink: #14284b;
+            --grid: #dbe6f2;
+            --a: #1f6feb;
+            --b: #d6336c;
+            --c: #0f8a5f
+        }
+
+        @media(prefers-color-scheme:dark) {
+            :root:not([data-theme=light]) {
+                color-scheme: dark;
+                --bg: #0f1b30;
+                --card: #16243d;
+                --ink: #e6eefb;
+                --grid: #243757;
+                --a: #6ea8ff;
+                --b: #ff7aa8;
+                --c: #4fd1a1
+            }
+        }
+
+        :root[data-theme=dark] {
+            color-scheme: dark;
+            --bg: #0f1b30;
+            --card: #16243d;
+            --ink: #e6eefb;
+            --grid: #243757;
+            --a: #6ea8ff;
+            --b: #ff7aa8;
+            --c: #4fd1a1
+        }
+
+        :root {
+            box-sizing: border-box;
+            padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0)
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 16px/1.55 system-ui, sans-serif
+        }
+
+        main {
+            max-width: 760px;
+            margin: auto;
+            padding: 16px
+        }
+
+        h1,
+        h2 {
+            font-family: Georgia, serif;
+            line-height: 1.2
+        }
+
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px
+        }
+
+        button,
+        input,
+        select {
+            font: inherit;
+            color: inherit
+        }
+
+        button,
+        select,
+        input[type=number] {
+            background: var(--card);
+            border: 1.5px solid var(--grid);
+            border-radius: 6px;
+            padding: 6px 12px
+        }
+
+        button {
+            cursor: pointer
+        }
+
+        button[aria-pressed=true] {
+            border-color: var(--a);
+            color: var(--a);
+            font-weight: 700
+        }
+
+        svg {
+            width: 100%;
+
+            background:var(--card) linear-gradient(var(--grid) 1px, transparent 1px) 0 0/20 label {
+                display: block;
+                margin: 8px 0
+            }
+
+            input[type=range] {
+                width: 100%;
+                accent-color: var(--a)
+            }
+
+            output {
+                display: block;
+                font-weight: 700;
+                margin: 8px 0;
+                min-height: 3em
+            }
+
+            .q {
+                border-top: 1.5px solid var(--grid);
+                padding: 12px 0
+            }
+
+            .q input {
+                width: 90px
+            }
+    </style>
+</head>
+
+<body>
+    <main>
+        <h1>Найпростіші геометричні фігури</h1>
+        <nav id="nav"></nav>
+        <section id="s"></section>
+    </main>
+    <script>
+        const R = Math.PI / 180, $ = i => document.getElementById(i);
+        const P = (x, y, r, d) => [x + r * Math.cos(d * R), y - r * Math.sin(d * R)];
+        const L = (a, b, c = 'currentColor', x = '') => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c}" stroke-width="2.5" ${x}/>`;
+        const T = (p, t, c) => `<text x="${p[0]}" y="${p[1]}" text-anchor="middle" ${c ? `style="fill:${c}"` : ''}>${t}</text>`;
+        const D = (p, t, dy = -10) => `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="currentColor"/>` + T([p[0], p[1] + dy], t);
+        const A = (x, y, r, a, b, c) => `<path d="M${P(x, y, r, a)}A${r} ${r} 0 ${b - a > 180 ? 1 : 0} 0 ${P(x, y, r, b)}" fill="none" stroke="${c}" stroke-width="4"/>`;
+        const A_ = 'var(--a)', B_ = 'var(--b)', C_ = 'var(--c)';
+        const S = [
+            {
+                n: 'Відрізок', h: `<p><b>Точка</b> не має розмірів, позначається великою літерою. <b>Пряма</b> нескінченна в обидва боки. <b>Промінь</b> має початок, але не має кінця. <b>Відрізок</b> — частина прямої між двома точками.</p><p>Через дві точки проходить лише одна пряма. Рухайте точку C.</p>`,
+                r: [['Положення точки C, см', 1, 11, 4]],
+                f: ([v]) => { let a = [30, 80], b = [330, 80], c = [30 + v * 25, 80]; return [L(a, c, A_) + L(c, b, B_) + D(a, 'A') + D(b, 'B') + D(c, 'C') + T([(30 + c[0]) / 2, 110], v + ' см', A_) + T([(330 + c[0]) / 2, 110], 12 - v + ' см', B_), `AC + CB = ${v} + ${12 - v} = 12 см = AB` + (v == 6 ? '. C — середина: AC = CB.' : ''), 150] }
+            },
+            {
+                n: 'Кути', h: `<p><b>Кут</b> — два промені зі спільним початком (вершиною). <b>Бісектриса</b> ділить кут навпіл (пунктир). Змінюйте величину кута.</p>`,
+                r: [['Кут AOB, °', 1, 360, 50]],
+                f: ([v]) => { let o = [180, 120], a = P(...o, 100, 0), b = P(...o, 100, v); return [L(o, a) + L(o, b) + A(...o, 32, 0, Math.min(v, 359.9), B_) + L(o, P(...o, 90, v / 2), C_, 'stroke-dasharray="6"') + D(o, 'O', 20) + T(a, 'A') + T(b, 'B'), `${v}° — ${v < 90 ? 'гострий' : v == 90 ? 'прямий' : v < 180 ? 'тупий' : v == 180 ? 'розгорнутий' : v < 360 ? 'більший за розгорнутий' : 'повний'} кут. Бісектриса дає два кути по ${v / 2}°.`, 240] }
+            },
+            {
+                n: 'Суміжні й вертикальні', h: `<p><b>Суміжні кути</b> мають спільну сторону, а дві інші є доповняльними променями; їх сума 180°. <b>Вертикальні кути</b> рівні. Якщо прямі перетинаються під 90°, вони <b>перпендикулярні</b> (⊥).</p><p>Відстань від точки до прямої — це довжина перпендикуляра.</p>`,
+                r: [['Кут між прямими, °', 20, 160, 50]],
+                f: ([v]) => { let o = [180, 110], s = ''; s += L(P(...o, 150, 0), P(...o, 150, 180)) + L(P(...o, 100, v), P(...o, 100, v + 180));[[0, v, A_], [v, 180, B_], [180, 180 + v, A_], [180 + v, 360, B_]].forEach(([a, b, c], i) => { s += A(...o, 28, a, b, c) + T(P(...o, 48, (a + b) / 2), i + 1, c) }); return [s + D(o, ''), `Вертикальні: ∠1 = ∠3 = ${v}°, ∠2 = ∠4 = ${180 - v}°. Суміжні: ∠1 + ∠2 = 180°.${v == 90 ? ' Прямі перпендикулярні!' : ''}`, 220] }
+            },
+            {
+                n: 'Паралельні прямі', h: `<p><b>Паралельні прямі</b> лежать в одній площині й не перетинаються (a ∥ b). Пряма c — січна.</p><p>Прямі паралельні, якщо відповідні або різносторонні кути рівні, чи сума односторонніх 180°. Правильне й обернене. Нахиліть пряму b і перевірте.</p>`,
+                sel: ['Відповідні', 'Внутрішні різносторонні', 'Внутрішні односторонні'],
+                r: [['Нахил січної, °', 35, 145, 60], ['Нахил прямої b, °', -12, 12, 0]],
+                f: ([t, d], k) => {
+                    let x = 180 + 50 / Math.tan(t * R), y = 360 - x, u = [x, 70], w = [y, 170];
+                    let q = [[[0, t], [d, t]], [[180, 180 + t], [d, t]], [[180 + t, 360], [d, t]]][k];
+                    let m = q[0][1] - q[0][0], n = q[1][1] - q[1][0], one = k == 2;
+                    return [L(P(...u, 400, 0), P(...u, 400, 180)) + L(P(...w, 400, d), P(...w, 400, d + 180)) + L(P(...u, 70, t), P(...w, 70, t + 180), C_) + A(...u, 24, ...q[0], A_) + A(...w, 24, ...q[1], B_) + T([20, 62], 'a') + T([20, 162], 'b'), `Кути: ${m}° і ${n}°. ${one ? `Сума ${m + n}°` : m == n ? 'Вони рівні' : 'Вони не рівні'} → ${d ? 'прямі НЕ паралельні' : 'a ∥ b'}.`, 240]
+                }
+            },
+            {
+                n: 'Коло', h: `<p><b>Коло</b> — точки, рівновіддалені від центра; <b>круг</b> — частина площини всередині. Хорда сполучає дві точки кола, діаметр D = 2R. Довжина C = 2πR, площа S = πR².</p><p>Дотична ⊥ радіусу в точці дотику. Дві дотичні з однієї точки рівні. Діаметр, перпендикулярний до хорди, ділить її навпіл. Рухайте пряму (R = 7).</p>`,
+                r: [['Відстань d від центра до прямої', 0, 11, 4]],
+                f: ([d]) => {
+                    let y = 100 + d * 10, s = `<circle cx="180" cy="100" r="70" fill="none" stroke="${A_}" stroke-width="2.5"/>` + L([30, y], [330, y], B_) + L([180, 100], [180, y], C_) + D([180, 100], 'O');
+                    if (d <= 7) { let h = Math.sqrt(4900 - d * d * 100); s += D([180 - h, y], 'A', 20); if (d < 7) s += D([180 + h, y], 'B', 20) + L([180, 100], [180 + h, y], 'currentColor', 'stroke-dasharray="5"') }
+                    return [s, d < 7 ? `d = ${d} < R: січна, дві спільні точки. Перпендикуляр з O ділить хорду AB навпіл.` : d == 7 ? 'd = R: дотична, одна спільна точка, OA ⊥ прямій.' : `d = ${d} > R: спільних точок немає.`, 230]
+                }
+            }
+        ];
+        const Q = [
+            ['Відрізок 36 см поділено на три рівні частини. Відстань між серединами крайніх (см)?', 24, '6 + 12 + 6'],
+            ['AC : BC = 4 : 5, AC = 8 см. BC (см)?', 10, 'Одна частина 2 см'],
+            ['AB = 45 см, AC більший за BC на 5 см. AC (см)?', 25, '(45 + 5) / 2'],
+            ['AB = 26, AM = 8 (M на AB). Від середини AM до B (см)?', 22, '26 − 4'],
+            ['AC + CB = 36 см, AC : CB = 7 : 5. CB (см)?', 15, '36 : 12 · 5'],
+            ['∠ABD = 54°, ∠CBD = 72°, BD між сторонами. ∠ABC?', 126, '54 + 72'],
+            ['∠AOB = 120°, OD — бісектриса ∠COB, ∠COD = 28°. ∠AOC?', 64, '120 − 2·28'],
+            ['Прямий кут AOB: ∠AOC : ∠COB = 2 : 3. ∠COB?', 54, '90 : 5 · 3'],
+            ['Дев’ять стрілок ділять розгорнутий кут на рівні частини (крайні не лежать на його сторонах). Кут між сусідніми?', 18, '10 частин: 180 : 10'],
+            ['Прямий кут AED: ∠AEF = 58°, ∠CED = 49°. ∠CEF?', 17, '58 + 49 − 90'],
+            ['∠AOB = 108°, ∠KOB удвічі більший за ∠AOK. ∠AOK?', 36, '108 : 3'],
+            ['Вісь вежі відхилена від вертикалі на 4°. Гострий кут із землею?', 86, '90 − 4'],
+            ['Паралельні прямі й січна: один внутрішній односторонній кут 65°. Другий?', 115, '180 − 65'],
+            ['Один односторонній кут на 48° менший від другого (прямі паралельні). Більший?', 114, 'x + (x + 48) = 180'],
+            ['Дві дороги перетинаються, один кут удвічі більший за інший. Менший кут?', 60, 'x + 2x = 180']];
+        let cur = 0;
+        function show(i) {
+            cur = i;[...$('nav').children].forEach((b, j) => b.setAttribute('aria-pressed', i == j));
+            const s = S[i]; if (!s) {
+                $('s').innerHTML = '<h2>Задачі з матеріалу</h2><p id="sc" aria-live="polite">Розв’язано: 0 з ' + Q.length + '</p>' + Q.map((q, j) => `<div class="q"><p>${j + 1}. ${q[0]}</p><input type="number" aria-label="Відповідь ${j + 1}"> <button>Перевірити</button> <span aria-live="polite"></span></div>`).join('');
+                const ok = new Set; document.querySelectorAll('.q').forEach((e, j) => { const [n, b, m] = [...e.children].slice(1); b.onclick = () => { const r = n.value !== '' && +n.value == Q[j][1]; r ? ok.add(j) : ok.delete(j); m.textContent = r ? '✓ Правильно: ' + Q[j][2] : '✗ Ще раз. Підказка: ' + Q[j][2]; m.style.color = r ? C_ : B_; $('sc').textContent = `Розв’язано: ${ok.size} з ${Q.length}` } }); return
+            }
+            $('s').innerHTML = `<h2>${s.n}</h2>${s.h}${s.sel ? '<select aria-label="Пара кутів">' + s.sel.map((o, j) => `<option value="${j}">${o}</option>`).join('') + '</select>' : ''}${s.r.map(r => `<label>${r[0]}: <b></b><input type="range" min="${r[1]}" max="${r[2]}" value="${r[3]}"></label>`).join('')}<output></output><svg role="img" aria-label="Креслення: ${s.n}"></svg>`;
+            const draw = () => { const v = [...document.querySelectorAll('input[type=range]')].map(e => (e.parentNode.querySelector('b').textContent = e.value, +e.value)), [g, m, h] = s.f(v, +(document.querySelector('select')?.value || 0)), svg = document.querySelector('svg'); svg.setAttribute('viewBox', '0 0 360 ' + h); svg.innerHTML = g; document.querySelector('output').textContent = m };
+            $('s').oninput = draw; draw()
+        }
+        [...S.map(s => s.n), 'Задачі'].forEach((n, i) => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => show(i); $('nav').append(b) });
+        show(0);
+    </script>
+</body>
+
+</html>
